@@ -1,0 +1,426 @@
+/* app.css
+   WinceOK web test version. The look comes from Docs/Design/HurtOK_Visual_Spec.md
+   and HurtOK/Theme.swift: a brand blue header band, a 6 px rim rule, then the
+   buffalo-hide tan background with white cards. Level colors appear only on
+   the result headline band. Every color has a Dark Mode value. All text is
+   sized in rem, so it follows the reader's text-size setting. */
+
+/* ---- Colors (Visual Spec palette) ---------------------------------------- */
+:root {
+  --brandBlue: #0072CE;            /* Header band, primary buttons. */
+  --hide: #E8D4A8;                 /* Screen background below the header. */
+  --rim: #8B5A2B;                  /* 6 px rule under the header; caregiver accent. */
+  --card: #FFFFFF;                 /* Cards and answer buttons. */
+  --ink: #2B1D10;                  /* Body text on hide and card. */
+  --inkBlue: #0B3D91;              /* Titles on cards, "I'm hurt" accent. */
+  --emergency: #B3261E;            /* Emergency choice. */
+  --onBrand: #FFFFFF;              /* Text on brand blue. */
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.12); /* Soft card shadow, Light only. */
+  --outline: rgba(139, 90, 43, 0.5);       /* Rim at half strength: a site inside a card. */
+  --notice-bg: #2B1D10;            /* The slim prototype band on a result: ink ... */
+  --notice-text: #E8D4A8;          /* ... with hide-colored text. */
+
+  /* Level bands (HurtOK/ResultView.swift LevelStyle). The same in Light and Dark. */
+  --level1: #B81217;  --level1-text: #FFFFFF;   /* Red. */
+  --level2: #FF9900;  --level2-text: #000000;   /* Orange, black text for contrast. */
+  --level3: #004DB3;  --level3-text: #FFFFFF;   /* Blue. */
+  --level4: #006B33;  --level4-text: #FFFFFF;   /* Green. */
+
+  /* Text sizes, as shares of the body size (iPhone text styles at their default sizes). */
+  --fs-largeTitle: 2rem;           /* 34 pt on iPhone. */
+  --fs-title: 1.65rem;             /* 28 pt. */
+  --fs-title2: 1.3rem;             /* 22 pt. */
+  --fs-title3: 1.18rem;            /* 20 pt. */
+  --fs-body: 1rem;                 /* 17 pt. Headline is this size, semibold. */
+  --fs-sub: 0.9rem;                /* 15 pt. */
+  --fs-foot: 0.8rem;               /* 13 pt. */
+  --fs-caption: 0.75rem;           /* 12 pt. */
+
+  --side: 24px;                    /* Left and right margins. */
+  --tap: 56px;                     /* Smallest height of a main tap target. */
+  --radius: 16px;                  /* Card corners. */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brandBlue: #0A5FA8;
+    --hide: #2A2118;
+    --rim: #B07A45;
+    --card: #3A2E22;
+    --ink: #F3E9D6;
+    --inkBlue: #9CC4F0;
+    --emergency: #FF6B5E;
+    --onBrand: #FFFFFF;
+    --shadow: none;                /* No shadow in Dark. */
+    --outline: rgba(176, 122, 69, 0.5);
+    --notice-bg: #F3E9D6;
+    --notice-text: #2A2118;
+  }
+}
+
+/* ---- Page ------------------------------------------------------------------ */
+html {
+  -webkit-text-size-adjust: 100%;  /* Do not let the phone resize text on its own. */
+  text-size-adjust: 100%;
+  background: var(--hide);
+}
+@supports (font: -apple-system-body) {
+  html { font: -apple-system-body; }  /* iPhone: follow the Text Size setting (Dynamic Type). */
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--hide);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  overflow-wrap: break-word;       /* Long words wrap; nothing scrolls sideways. */
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { touch-action: manipulation; }   /* No double-tap zoom delay on buttons. */
+a { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--inkBlue); outline-offset: 2px; }
+h1:focus, h2:focus { outline: none; }    /* Headings take focus only so screen readers start there. */
+
+.noscript { padding: 24px; font-size: var(--fs-title3); }
+
+/* The app is one column, at most 480 px wide, centered on larger screens. */
+.app { max-width: 480px; margin: 0 auto; }
+.screen {
+  min-height: 100vh;               /* Older browsers. */
+  min-height: 100dvh;              /* The visible height, toolbars included. */
+  display: flex;
+  flex-direction: column;
+  background: var(--hide);
+}
+
+/* ---- Header band, rim rule ----------------------------------------------------- */
+.band {
+  background: var(--brandBlue);
+  color: var(--onBrand);
+  padding: calc(8px + env(safe-area-inset-top)) var(--side) 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;       /* Content sits at the bottom of the band. */
+  gap: 8px;
+}
+.band-question { min-height: 120px; }      /* Short band: section label and its why line. */
+.band-start {                              /* About 45 percent of the screen. */
+  min-height: 45vh;
+  min-height: 45dvh;
+  justify-content: center;
+  gap: 12px;
+  padding-top: calc(24px + env(safe-area-inset-top));
+  padding-bottom: 24px;
+}
+.rim { height: 6px; background: var(--rim); flex: 0 0 auto; }
+
+.level-1 { background: var(--level1); color: var(--level1-text); }
+.level-2 { background: var(--level2); color: var(--level2-text); }
+.level-3 { background: var(--level3); color: var(--level3-text); }
+.level-4 { background: var(--level4); color: var(--level4-text); }
+
+/* The slim prototype band at the very top of every result. */
+.prototype-band {
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  font-size: var(--fs-foot);
+  font-weight: 600;
+  text-align: center;
+  padding: calc(6px + env(safe-area-inset-top)) var(--side) 6px;
+}
+.prototype-band + .band { padding-top: 8px; }   /* The band above already cleared the notch. */
+
+/* Back, in the band's text color. */
+.back {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0 12px 0 0;
+  min-height: 48px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.back .chevron { font-size: 1.4em; line-height: 1; margin-top: -0.12em; }
+
+/* Start screen header. */
+.logo { height: 4rem; width: auto; max-height: 128px; align-self: flex-start; margin-bottom: 12px; display: block; }
+.name {
+  font-size: clamp(2.2rem, 16vw, 3.53rem);       /* 60 pt; shrinks on a narrow phone, never cuts off. */
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.tagline { font-size: var(--fs-title2); font-weight: 600; white-space: pre-line; }
+
+/* Question band: small label, then why it is asked. */
+.section-label { font-size: var(--fs-foot); font-weight: 700; text-transform: uppercase; opacity: 0.85; }
+.section-why { font-size: var(--fs-body); font-weight: 600; }
+
+/* Result band. */
+.headline { font-size: var(--fs-largeTitle); font-weight: 700; line-height: 1.15; }
+.result-body { font-size: var(--fs-title3); margin-top: 4px; }
+.why-line { font-size: var(--fs-title3); font-weight: 600; margin-top: 4px; }
+
+/* ---- Content area ------------------------------------------------------------------ */
+.content {
+  padding: 24px var(--side);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.content-start { padding-top: 32px; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+.content-end { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+/* The bar that stays low on the screen (Yes and No, Continue). */
+.bottom {
+  margin-top: auto;                /* Pushed to the bottom of the screen. */
+  padding: 12px var(--side) calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.bottom-half { min-height: 50vh; min-height: 50dvh; }   /* Starts at mid-screen: thumb reach. */
+
+.title { font-size: var(--fs-title2); font-weight: 700; }      /* A screen title or question, on hide. */
+
+/* ---- Cards ------------------------------------------------------------------------------ */
+.card {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.accent { border-left: 7px solid var(--accent-color); }        /* The colored left bar. */
+.accent-emergency { --accent-color: var(--emergency); }
+.accent-self { --accent-color: var(--brandBlue); }
+.accent-other, .accent-rim { --accent-color: var(--rim); }
+.accent-blue { --accent-color: var(--brandBlue); }
+
+.card h2, .card summary {
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  color: var(--inkBlue);
+}
+.strong { font-weight: 600; }
+.title3 { font-size: var(--fs-title3); }
+.sub { font-size: var(--fs-sub); }
+.foot { font-size: var(--fs-foot); }
+.center { text-align: center; }
+.closing { font-size: var(--fs-title3); font-weight: 600; }
+.ended { font-size: var(--fs-title3); font-weight: 400; }
+details.card { display: block; }       /* A disclosure keeps the browser's own open and close behavior. */
+
+/* A card that is one big button (choices, answers, checkboxes). */
+button.card {
+  width: 100%;
+  min-height: calc(var(--tap) + 32px);
+  border-top: 0; border-right: 0; border-bottom: 0;
+  text-align: left;
+  cursor: pointer;
+  justify-content: center;
+  gap: 4px;
+}
+button.card:not(.accent) { border-left: 0; }
+button.card:active { opacity: 0.75; }
+.choice-title { font-size: var(--fs-title3); font-weight: 600; }
+.choice-title.big { font-size: var(--fs-title2); font-weight: 700; }
+.choice-sub { font-size: var(--fs-body); opacity: 0.85; }
+.accent-emergency .choice-title, .accent-emergency .choice-sub { color: var(--emergency); }
+.accent-self .choice-title, .accent-self .choice-sub { color: var(--inkBlue); }
+.accent-other .choice-title, .accent-other .choice-sub { color: var(--rim); }
+
+.answer { align-items: center; text-align: center; font-size: var(--fs-title2); font-weight: 700; color: var(--inkBlue); }
+
+/* Checkbox cards on the risk modifier screen. */
+.check { font-size: var(--fs-title3); }
+.check-row { display: flex; align-items: flex-start; gap: 12px; width: 100%; }   /* The box, then the words. */
+.check .box {
+  flex: 0 0 auto;
+  width: 1.3em; height: 1.3em;
+  margin-top: 0.05em;
+  border: 2px solid var(--inkBlue);
+  border-radius: 5px;
+  position: relative;
+}
+.check[aria-checked="true"] .box { background: var(--inkBlue); }
+.check[aria-checked="true"] .box::after {          /* The tick. */
+  content: "";
+  position: absolute;
+  left: 32%; top: 10%;
+  width: 28%; height: 58%;
+  border: solid var(--card);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+/* ---- Buttons ----------------------------------------------------------------------------------- */
+.primary, .call911 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--brandBlue);
+  color: var(--onBrand);
+  font-size: var(--fs-title3);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary:active, .call911:active { opacity: 0.8; }
+.primary:disabled { opacity: 0.4; cursor: default; }
+.call911 { background: var(--level1); color: #FFFFFF; }    /* The Level 1 red, Light and Dark. */
+
+.text-button {                     /* A quiet text control (Demo cases). */
+  align-self: center;
+  background: none;
+  border: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--inkBlue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.links { display: flex; justify-content: center; gap: 8px; }
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  color: var(--inkBlue);
+}
+
+/* The ZIP code field. */
+.zip-card { padding: 8px; }
+.zip-input {
+  width: 100%;
+  min-height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--fs-title2);
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+}
+.zip-input::placeholder { color: var(--ink); opacity: 0.45; }
+.zip-input:focus, .zip-input:focus-visible { outline: none; }         /* The ring goes on the card instead. */
+.zip-card:focus-within { outline: 3px solid var(--inkBlue); outline-offset: 2px; }
+.band-demo { padding-top: calc(24px + env(safe-area-inset-top)); }    /* The demo list's title band. */
+
+/* ---- Sites ------------------------------------------------------------------------------------------ */
+.site { gap: 6px; }
+.site.outlined {                   /* Inside another card: a thin outline, not a card. */
+  box-shadow: none;
+  background: transparent;
+  border: 1px solid var(--outline);
+  border-radius: 12px;
+  padding: 12px;
+}
+.site-name { font-size: var(--fs-body); font-weight: 600; color: var(--inkBlue); }
+.site.closed .site-name, .site.closed .site-line { color: var(--ink); opacity: 0.6; }   /* Greyed out. */
+.site-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.site-actions a {
+  flex: 1 1 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(11, 61, 145, 0.1);            /* A light wash of ink blue, like the app's bordered buttons. */
+  color: var(--inkBlue);
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) {
+  .site-actions a { background: rgba(156, 196, 240, 0.16); }
+}
+
+details > summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;                /* Our own chevron instead of the default marker. */
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 0.55em; height: 0.55em;
+  border: solid var(--inkBlue);
+  border-width: 0 3px 3px 0;
+  transform: rotate(-45deg);       /* Points right when closed. */
+  margin-right: 6px;
+}
+details[open] > summary::after { transform: rotate(45deg); }    /* Points down when open. */
+.more > summary { font-size: var(--fs-body); font-weight: 600; color: var(--inkBlue); }
+.more-list { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.sites { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---- Go-now, coverage, why ----------------------------------------------------------------------------- */
+.go-group { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+.go-group h3 { font-size: var(--fs-body); font-weight: 700; }
+.bullets { display: flex; flex-direction: column; gap: 8px; }
+.bullets li { display: flex; gap: 8px; align-items: baseline; }
+.bullets li::before { content: "\2022"; flex: 0 0 auto; }       /* A bullet, not words. */
+
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+.toggle {
+  flex: 1 1 110px;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 2px solid var(--brandBlue);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--inkBlue);
+  font-size: var(--fs-title3);
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] { background: var(--brandBlue); color: var(--onBrand); }
+.notify-heading { font-size: var(--fs-body); font-weight: 600; color: var(--inkBlue); }
+.notify {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--hide);
+  color: var(--inkBlue);
+  text-decoration: none;
+}
+.notify .phone { font-size: var(--fs-title3); font-weight: 600; }
+
+.trail { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.trail-row { display: flex; flex-direction: column; gap: 2px; }
+.raw { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-caption); opacity: 0.7; }
+
+.demo-note { font-size: var(--fs-sub); opacity: 0.85; }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Keep this test page out of search engines. -->
+<meta name="robots" content="noindex, nofollow">
+<!-- The page may load only its own files. No outside scripts, styles, fonts, images, or requests. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0072CE">
+<!-- Phone numbers are real links already; do not let the browser guess at others. -->
+<meta name="format-detection" content="telephone=no">
+<title>WinceOK</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<noscript><p class="noscript">WinceOK needs JavaScript to run. Turn it on and reload this page.</p></noscript>
+<div id="app" class="app"></div>
+<!-- engine.js decides everything (level, next screen, places). app.js only draws. -->
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

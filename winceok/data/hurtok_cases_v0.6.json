@@ -1,0 +1,1234 @@
+{
+  "_readme": [
+    "HurtOK validation case set v0.6. Fictional cases only. No real patients.",
+    "v0.6 fields: who, injuryType, alreadyTreated, emergencyShortcut, treatedAnswers. See hurtok_engine_reference.py docstring.",
+    "'expectedSetting', when present, must match the engine's primary care setting; a mismatch is a blocker.",
+    "Demo cases for December 5 are marked 'demo': true.",
+    "November 3, 2026: expectedTrigger updated for cases that now resolve at the self-care gate under the gate floor rule (v0.6.1). Levels unchanged.",
+    "November 30, 2026 (v0.6.3, after Dr. James Lee's review): C50 and C51 now expect Level 1 at the emergency department (t03 and t04 raised). C27 uses rm_diabetes in place of rm_immune. C61 to C66 added for the diabetes rules; C61 is a demo case. 66 cases.",
+    "December 2, 2026: C67 added as the photo demo case for December 5 (foot and ankle; the photo raises a self-care result to same-day care). No rule changed. 67 cases."
+  ],
+  "caseSetVersion": "0.6.3",
+  "protocolVersion": "0.6.3",
+  "cases": [
+    {
+      "id": "C01",
+      "demo": true,
+      "title": "Forearm bent after ladder fall",
+      "region": "elbow",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q02_deformity",
+      "narrative": "I fell about four feet off a stepladder and landed on my arm. My forearm has a bend in it that was not there before. Skin is intact. I am 44.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C02",
+      "title": "Bone visible lower leg",
+      "region": "knee",
+      "answers": {
+        "q01_open": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q01_open",
+      "narrative": "Crashed my bike into a curb. There is a gash on my shin and I can see something white in it.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C03",
+      "title": "Foot cold and blue after ankle injury",
+      "region": "ankle_foot",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q03_neurovascular",
+      "narrative": "Twisted my ankle hard on the stairs an hour ago. Now my toes feel cold and look kind of bluish compared to the other foot.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C04",
+      "title": "Hand cut bleeding through towel",
+      "region": "wrist_hand",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q04_bleeding",
+      "narrative": "Sliced my palm on a broken glass. I have had a towel pressed on it for fifteen minutes and it is soaked through.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C05",
+      "title": "Back injury with leg weakness and bladder trouble",
+      "region": "back",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q05_spine_neuro": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q05_spine_neuro",
+      "narrative": "Hurt my lower back lifting a couch two days ago. Since this morning my left leg feels weak and I had trouble starting to pee.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C06",
+      "title": "Knee pain after being thrown from motorcycle",
+      "region": "knee",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q06_mechanism",
+      "narrative": "Laid my motorcycle down at about 35 and slid. My knee hurts and is scraped up but I can walk on it. No other injuries I can tell.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C07",
+      "title": "Neck pain after fall, age 70",
+      "region": "neck",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q05_spine_neuro": false,
+        "q06_mechanism": false,
+        "q07_neck_trauma": true
+      },
+      "modifiers": {
+        "rm_age": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q07_neck_trauma",
+      "narrative": "I am 70. I slipped on the porch and hit the back of my head and neck. My neck is sore and stiff. No numbness.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C08",
+      "title": "Thigh looks shorter after fall",
+      "region": "hip_thigh",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q08_longbone": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q08_longbone",
+      "narrative": "My husband fell in the garage and cannot get up. His right leg looks shorter than the left and turned out. He is 58.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C09",
+      "title": "Shoulder popped out",
+      "region": "shoulder",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q08_longbone": false,
+        "q09_snap": false,
+        "q10_dislocation": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q10_dislocation",
+      "narrative": "Reached back to catch a frisbee and my shoulder came out of the socket. It is still out. I cannot move it.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C10",
+      "title": "Cannot bear weight on ankle, age 68 (modifier raises 2 to 1)",
+      "region": "ankle_foot",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q11_weightbearing": false
+      },
+      "modifiers": {
+        "rm_age": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q11_weightbearing",
+      "narrative": "I am 68 and stepped off the curb wrong. I cannot put any weight on my right foot at all. It is swelling.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C11",
+      "demo": true,
+      "title": "Ankle, cannot take four steps",
+      "region": "ankle_foot",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q11_weightbearing": false
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q11_weightbearing",
+      "narrative": "Rolled my ankle playing basketball tonight. I tried to walk it off but I can only hop. It is puffy on the outside. I am 31.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C12",
+      "title": "Knee pop at injury",
+      "region": "knee",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q09_snap",
+      "narrative": "Planted and cut during soccer and felt a pop in my knee. It swelled up within an hour. I can limp on it.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C13",
+      "title": "Wrist snap during fall",
+      "region": "wrist_hand",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q09_snap",
+      "narrative": "Fell on my outstretched hand skating and felt a snap in my wrist. It hurts to move and is swelling but looks straight.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C14",
+      "title": "Finger dislocated and popped back",
+      "region": "wrist_hand",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q10_dislocation",
+      "narrative": "Jammed my ring finger on a volleyball. It was pointing sideways and I pulled it straight. Now it is swollen and sore but looks normal and feels normal otherwise.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C15",
+      "title": "Severe worsening shoulder pain",
+      "region": "shoulder",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q08_longbone": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q12_severe_pain",
+      "narrative": "Hurt my shoulder lifting a heavy box yesterday. Took ibuprofen and rested but the pain is worse today and I would call it an 8 out of 10.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C16",
+      "title": "Rapid swelling at elbow",
+      "region": "elbow",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q13_swelling",
+      "narrative": "Fell onto my elbow on the ice. Within thirty minutes it swelled up to about the size of a tennis ball and is bruising fast.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C17",
+      "title": "Knee locked, cannot straighten",
+      "region": "knee",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q11_weightbearing": true,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q14_motion",
+      "narrative": "Squatted down to pick something up and my knee caught. I cannot fully straighten it now. I can stand on it. Pain is moderate.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C18",
+      "title": "Fever and hot red elbow",
+      "region": "elbow",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q15_infection",
+      "narrative": "Scraped my elbow a few days ago. Now it is red, warm, swollen, and I have had chills since last night.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C19",
+      "title": "Wrist lump, cannot make a fist",
+      "region": "wrist_hand",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q16_hand_function": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q16_hand_function",
+      "narrative": "Punched a wall two days ago. There is a bump on the back of my hand below the pinky and I cannot close my hand all the way.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C20",
+      "title": "Acute back strain, photo shows marked swelling and bruising (photo raises 3 to 2)",
+      "region": "back",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q05_spine_neuro": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q17_night_pain": false,
+        "q18_acute_interfering": true
+      },
+      "photo": {
+        "ph_swelling": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Slipped on wet concrete yesterday and landed on my lower back. It hurts to bend and I could not work today. (Photo shows a large dark bruise across the lower back.)",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C21",
+      "title": "Hip pain waking at night, no injury",
+      "region": "hip_thigh",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q08_longbone": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q11_weightbearing": true,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q17_night_pain": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "My right hip has ached for about a month with no injury I can think of. It wakes me up at night even lying still. I am 61.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C22",
+      "title": "Acute back strain lifting, interfering with work",
+      "region": "back",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q05_spine_neuro": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q17_night_pain": false,
+        "q18_acute_interfering": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Tweaked my low back moving boxes yesterday. I can walk and move but sitting at my desk is miserable and I left work early.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C23",
+      "title": "Gradual shoulder pain three weeks",
+      "region": "shoulder",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q08_longbone": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q17_night_pain": false,
+        "q18_acute_interfering": false,
+        "q19_gradual_or_chronic": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "My shoulder has gotten gradually sore over three weeks of swimming. Hurts to reach overhead. No single injury.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C24",
+      "title": "Ankle sprain five days old, not improving",
+      "region": "ankle_foot",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q06_mechanism": false,
+        "q09_snap": false,
+        "q10_dislocation": false,
+        "q11_weightbearing": true,
+        "q12_severe_pain": false,
+        "q13_swelling": false,
+        "q14_motion": false,
+        "q15_infection": false,
+        "q17_night_pain": false,
+        "q18_acute_interfering": false,
+        "q19_gradual_or_chronic": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": false
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Rolled my ankle five days ago. I can walk on it and the pain is mild, but it is not really getting better.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C25",
+      "title": "Knee mild pain but cannot move through full range",
+      "region": "knee",
+      "answers": {
+        "q11_weightbearing": true,
+        "q14_motion": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": false,
+        "sc3": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Knee feels a little stiff after a long hike yesterday. Pain is mild but I cannot quite bend it all the way.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C26",
+      "title": "Elbow pain not ignorable at rest",
+      "region": "elbow",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": false,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Banged my elbow on a door frame this morning. It is a steady ache I notice even sitting still, but I can move it fine.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C27",
+      "title": "Mild ankle sprain with diabetes (full list asked, modifier raises 4 to 3)",
+      "region": "ankle_foot",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "modifiers": {
+        "rm_diabetes": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Turned my ankle on a trail yesterday. Mild pain, I can walk fine. I have type 2 diabetes.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C28",
+      "title": "Mild wrist sprain, returning user within 72 hours (repeat use raises 4 to 3)",
+      "region": "wrist_hand",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "repeatUse": true,
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Checked this wrist two days ago and was told home care. It is about the same, not worse, not better.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C29",
+      "title": "Neck stiffness from desk work, three weeks",
+      "region": "neck",
+      "answers": {
+        "q07_neck_trauma": false,
+        "q19_gradual_or_chronic": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Neck has been stiff and achy for about three weeks. Lots of laptop work. No injury, no numbness.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C30",
+      "title": "Wrist acute, cannot use hand for light tasks",
+      "region": "wrist_hand",
+      "answers": {
+        "q16_hand_function": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": false,
+        "sc3": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Strained my wrist at the gym this morning. Not much pain at rest but I cannot grip a coffee cup without it hurting.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C31",
+      "demo": true,
+      "title": "Mild knee strain after a run yesterday",
+      "region": "knee",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Ran six miles yesterday and my knee is a little sore on the outside. I can walk and bend it fine. No swelling to speak of. I am 38.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C32",
+      "title": "Mild ankle roll yesterday",
+      "region": "ankle_foot",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Rolled my ankle a little stepping off a curb yesterday. Slight soreness, barely any swelling, walking normally.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C33",
+      "title": "Mild wrist soreness after fall on hand",
+      "region": "wrist_hand",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Caught myself on my hand when I tripped this morning. Wrist is a bit sore but I can make a fist and type.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C34",
+      "title": "Mild shoulder soreness after lifting",
+      "region": "shoulder",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Shoulder is sore after overhead presses two days ago. Full motion, just achy.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C35",
+      "title": "Mild back stiffness after yard work",
+      "region": "back",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Did yard work all day yesterday and my lower back is stiff this morning. Loosens up when I move. No leg symptoms.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C36",
+      "title": "Mild elbow bruise after bump",
+      "region": "elbow",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Bumped my elbow on the car door. Small bruise, bends fine, mild tenderness.",
+      "injuryType": "soft_tissue"
+    },
+    {
+      "id": "C37",
+      "title": "Mild hip soreness after long walk",
+      "region": "hip_thigh",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Walked about ten miles yesterday and my hip is a little sore. Walking normally today.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C38",
+      "title": "Mild neck stiffness, slept wrong",
+      "region": "neck",
+      "answers": {
+        "q07_neck_trauma": false,
+        "q19_gradual_or_chronic": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Woke up with a stiff neck this morning. Can turn my head most of the way. No injury, no numbness.",
+      "injuryType": "spine"
+    },
+    {
+      "id": "C39",
+      "title": "Mild stubbed toe, photo with no findings (photo changes nothing)",
+      "region": "ankle_foot",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "photo": {
+        "ph_open": false,
+        "ph_deformity": false,
+        "ph_color": false,
+        "ph_swelling": false,
+        "ph_gaping": false
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Stubbed my toe on the bed frame. It is a little red and sore. Walking fine. (Photo shows a normal-looking foot.)",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C40",
+      "title": "Mild finger jam, full motion",
+      "region": "wrist_hand",
+      "answers": {
+        "q10_dislocation": false,
+        "q16_hand_function": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Jammed my index finger catching a ball. A little swollen, bends all the way, pain is mild.",
+      "injuryType": "bone_joint"
+    },
+    {
+      "id": "C41",
+      "title": "Minor scrape on forearm from a fall",
+      "region": "elbow",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true,
+        "sc4": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Tripped on the sidewalk and scraped my forearm. It stung and bled a little but stopped in a couple minutes. Arm moves fine.",
+      "injuryType": "skin"
+    },
+    {
+      "id": "C42",
+      "title": "Gaping cut over the knee",
+      "region": "knee",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q04b_embedded": false,
+        "q04c_bite": false,
+        "q04d_gaping": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q04d_gaping",
+      "narrative": "Fell on gravel and cut my knee. It is about an inch long and opens up when I bend my knee. Bleeding is slow but it keeps oozing.",
+      "injuryType": "skin"
+    },
+    {
+      "id": "C43",
+      "title": "Dog bite to the hand",
+      "region": "wrist_hand",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q04b_embedded": false,
+        "q04c_bite": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q04c_bite",
+      "narrative": "My neighbor's dog bit my hand. Two puncture marks, bled some, stopped now. Hand works fine.",
+      "injuryType": "skin"
+    },
+    {
+      "id": "C44",
+      "title": "Splinter of glass embedded in foot",
+      "region": "ankle_foot",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": false,
+        "q03_neurovascular": false,
+        "q04_bleeding": false,
+        "q04b_embedded": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q04b_embedded",
+      "narrative": "Stepped on a broken glass. There is a piece in the ball of my foot I cannot get out with tweezers. I can walk on my heel.",
+      "injuryType": "skin"
+    },
+    {
+      "id": "C45",
+      "title": "Bruise on the hip from a fall, skin only",
+      "region": "skin_trunk",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Slipped in the shower and landed on my side. There is a big purple bruise on my hip but I am walking and moving normally and the pain is mild.",
+      "injuryType": "soft_tissue"
+    },
+    {
+      "id": "C46",
+      "title": "Small cut that will not stay closed (sc5 NO)",
+      "region": "wrist_hand",
+      "answers": {
+        "q04d_gaping": false
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true,
+        "sc4": false
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "narrative": "Nicked my finger with a kitchen knife. It is small, less than half an inch, but every time I take the bandage off it starts to ooze again.",
+      "injuryType": "skin"
+    },
+    {
+      "id": "C47",
+      "demo": true,
+      "title": "Emergency shortcut, no questions",
+      "region": "elbow",
+      "injuryType": "unsure",
+      "emergencyShortcut": true,
+      "expectedLevel": 1,
+      "expectedTrigger": "shortcut_emergency",
+      "expectedSetting": "emergency_department",
+      "narrative": "User taps 'I think this is an emergency' on the first screen."
+    },
+    {
+      "id": "C48",
+      "demo": true,
+      "title": "Surgical stitches, healing normally",
+      "region": "elbow",
+      "injuryType": "skin",
+      "alreadyTreated": "surgery",
+      "treatedAnswers": {},
+      "expectedLevel": 3,
+      "expectedTrigger": "treated_routine",
+      "expectedSetting": "treating_provider",
+      "narrative": "Had forearm surgery two weeks ago. Stitches are in. The area is a little sore and itchy. No fever, no drainage, moves fine."
+    },
+    {
+      "id": "C49",
+      "title": "Cast too tight, fingers cold and pale",
+      "region": "wrist_hand",
+      "injuryType": "bone_joint",
+      "alreadyTreated": "stitches_cast",
+      "treatedAnswers": {
+        "t01_neurovascular": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "t01_neurovascular",
+      "expectedSetting": "emergency_department",
+      "narrative": "My son's cast feels tight since this morning and his fingers look pale and feel cold."
+    },
+    {
+      "id": "C50",
+      "title": "Stitches with spreading redness and fever",
+      "region": "knee",
+      "injuryType": "skin",
+      "alreadyTreated": "stitches_cast",
+      "treatedAnswers": {
+        "t01_neurovascular": false,
+        "t02_bleeding": false,
+        "t03_infection": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "t03_infection",
+      "expectedSetting": "emergency_department",
+      "narrative": "Got stitches in my knee four days ago. Now it is red around the stitches, the redness is bigger than yesterday, and I have chills."
+    },
+    {
+      "id": "C51",
+      "title": "Stitches opened after a bump",
+      "region": "wrist_hand",
+      "injuryType": "skin",
+      "alreadyTreated": "stitches_cast",
+      "treatedAnswers": {
+        "t01_neurovascular": false,
+        "t02_bleeding": false,
+        "t03_infection": false,
+        "t04_opened": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "t04_opened",
+      "expectedSetting": "emergency_department",
+      "narrative": "Caught my hand on a door and two of the stitches pulled open. Not bleeding much."
+    },
+    {
+      "id": "C52",
+      "title": "Caregiver: child cannot take four steps",
+      "who": "other",
+      "region": "ankle_foot",
+      "injuryType": "bone_joint",
+      "answers": {
+        "q11_weightbearing": false
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q11_weightbearing",
+      "expectedSetting": "ortho_walkin",
+      "narrative": "My daughter rolled her ankle at practice. She cannot put weight on it. She is 19."
+    },
+    {
+      "id": "C53",
+      "title": "Skin-only forearm scrape, bone questions skipped",
+      "region": "elbow",
+      "injuryType": "skin",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true,
+        "sc4": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "home_care",
+      "narrative": "Scraped my forearm on a fence. Bleeding stopped. Arm works fine."
+    },
+    {
+      "id": "C54",
+      "title": "Bruise on thigh, soft tissue, Level 3 by use limit",
+      "region": "hip_thigh",
+      "injuryType": "soft_tissue",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": false,
+        "sc3": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "primary_care",
+      "narrative": "Took a knee to the thigh in a game. Big bruise. I can walk but I cannot jog or climb stairs normally."
+    },
+    {
+      "id": "C55",
+      "title": "Back pain, no spine flags, interfering with work",
+      "region": "back",
+      "injuryType": "spine",
+      "answers": {
+        "q18_acute_interfering": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "primary_care",
+      "narrative": "Lifted a box wrong yesterday. Low back is tight and I left work early. No leg symptoms."
+    },
+    {
+      "id": "C56",
+      "title": "Not sure type, deformity present",
+      "region": "wrist_hand",
+      "injuryType": "unsure",
+      "answers": {
+        "q01_open": false,
+        "q02_deformity": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q02_deformity",
+      "expectedSetting": "emergency_department",
+      "narrative": "I do not know what I did but my wrist looks wrong."
+    },
+    {
+      "id": "C57",
+      "title": "Skin cut that needs closing, Level 2 urgent care not ortho",
+      "region": "knee",
+      "injuryType": "skin",
+      "answers": {
+        "q04d_gaping": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q04d_gaping",
+      "expectedSetting": "urgent_care",
+      "narrative": "Cut my knee on a rock. About an inch, opens when I bend."
+    },
+    {
+      "id": "C58",
+      "title": "Caregiver: spouse neck pain after fall, age 70",
+      "who": "other",
+      "region": "neck",
+      "injuryType": "spine",
+      "answers": {
+        "q05_spine_neuro": false,
+        "q06_mechanism": false,
+        "q07_neck_trauma": true
+      },
+      "modifiers": {
+        "rm_age": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q07_neck_trauma",
+      "expectedSetting": "emergency_department",
+      "narrative": "My wife is 70 and slipped on the porch and hit her head and neck. Her neck is sore. No numbness."
+    },
+    {
+      "id": "C59",
+      "title": "Soft tissue, mild, Level 4 contusion",
+      "region": "skin_trunk",
+      "injuryType": "soft_tissue",
+      "answers": {},
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "expectedLevel": 4,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "home_care",
+      "narrative": "Bumped my hip on the counter. Bruise. Moving fine."
+    },
+    {
+      "id": "C60",
+      "title": "Surgery site with new fall",
+      "region": "knee",
+      "injuryType": "bone_joint",
+      "alreadyTreated": "surgery",
+      "treatedAnswers": {
+        "t01_neurovascular": false,
+        "t02_bleeding": false,
+        "t03_infection": false,
+        "t04_opened": false,
+        "t05_new_injury": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "t05_new_injury",
+      "expectedSetting": "treating_provider",
+      "narrative": "Had knee surgery three weeks ago and slipped on the stairs today. Landed on it."
+    },
+    {
+      "id": "C61",
+      "demo": true,
+      "title": "Foot scrape, red and hot with chills, diabetes (Level 1 for diabetes)",
+      "region": "ankle_foot",
+      "injuryType": "skin",
+      "answers": {
+        "q15_infection": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": false,
+        "sc4": true
+      },
+      "modifiers": {
+        "rm_diabetes": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q15_infection",
+      "expectedSetting": "emergency_department",
+      "narrative": "I scraped the top of my foot on a pool deck four days ago. It does not hurt much, but it is red and hot, the red area is bigger today, and I had chills last night. I have diabetes."
+    },
+    {
+      "id": "C62",
+      "title": "Same foot scrape, red and hot with chills, no diabetes (stays Level 2)",
+      "region": "ankle_foot",
+      "injuryType": "skin",
+      "answers": {
+        "q15_infection": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": false,
+        "sc4": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "q15_infection",
+      "expectedSetting": "urgent_care",
+      "narrative": "I scraped the top of my foot on a pool deck four days ago. It is red and hot, the red area is bigger today, and I had chills last night. No health problems."
+    },
+    {
+      "id": "C63",
+      "title": "Very swollen ankle, mild pain, diabetes (no fast path; swelling fires, modifier raises 2 to 1)",
+      "region": "ankle_foot",
+      "injuryType": "bone_joint",
+      "answers": {
+        "q11_weightbearing": true,
+        "q13_swelling": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "modifiers": {
+        "rm_diabetes": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q13_swelling",
+      "expectedSetting": "emergency_department",
+      "narrative": "Rolled my ankle stepping off a curb yesterday. It hardly hurts and I can walk on it, but it is very swollen. I have diabetes and do not feel much in my feet."
+    },
+    {
+      "id": "C64",
+      "title": "Mild ankle sprain, diabetes and age 70 (two modifiers raise once, 4 to 3)",
+      "region": "ankle_foot",
+      "injuryType": "bone_joint",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "modifiers": {
+        "rm_diabetes": true,
+        "rm_age": true
+      },
+      "expectedLevel": 3,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "ortho_clinic",
+      "narrative": "I am 70 and have diabetes. Turned my ankle in the garden this morning. Mild pain, no real swelling, and I can walk fine."
+    },
+    {
+      "id": "C65",
+      "title": "Caregiver: father's toe wound red and spreading, diabetes (Level 1 for diabetes)",
+      "who": "other",
+      "region": "ankle_foot",
+      "injuryType": "skin",
+      "answers": {
+        "q15_infection": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": false,
+        "sc4": true
+      },
+      "modifiers": {
+        "rm_diabetes": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q15_infection",
+      "expectedSetting": "emergency_department",
+      "narrative": "My father has diabetes. He cut his big toe about a week ago and says it does not bother him. Today the toe is red and warm and the redness has moved onto his foot."
+    },
+    {
+      "id": "C66",
+      "title": "Diabetes, ankle will not move through its range (modifier raises 2 to 1)",
+      "region": "ankle_foot",
+      "injuryType": "bone_joint",
+      "answers": {
+        "q11_weightbearing": true,
+        "q14_motion": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": false,
+        "sc3": true
+      },
+      "modifiers": {
+        "rm_diabetes": true
+      },
+      "expectedLevel": 1,
+      "expectedTrigger": "q14_motion",
+      "expectedSetting": "emergency_department",
+      "narrative": "Twisted my ankle on the stairs yesterday. I can limp on it, but since then I cannot bend it up or down more than a little. I have diabetes."
+    },
+    {
+      "id": "C67",
+      "demo": true,
+      "title": "Rolled ankle, says it is mild, photo shows marked swelling (photo raises 4 to 2)",
+      "region": "ankle_foot",
+      "injuryType": "bone_joint",
+      "answers": {
+        "q11_weightbearing": true
+      },
+      "selfCareGate": {
+        "sc1": true,
+        "sc2": true,
+        "sc3": true
+      },
+      "photo": {
+        "ph_swelling": true
+      },
+      "expectedLevel": 2,
+      "expectedTrigger": "selfCareGate",
+      "expectedSetting": "ortho_walkin",
+      "narrative": "Stepped off a curb wrong this morning and rolled my ankle. It is sore but I can walk on it and I can mostly ignore it. (Photo shows the outside of the ankle badly swollen and bruised.)"
+    }
+  ],
+  "productName": "HurtOK"
+}

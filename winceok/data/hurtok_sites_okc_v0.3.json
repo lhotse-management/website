@@ -1,0 +1,911 @@
+{
+  "_readme": [
+    "HurtOK demo site table, Oklahoma City, v0.3. Used by the prototype for Levels 1 to 3 site lookup.",
+    "Each site has a 'category' matching a careSettings key in the protocol file.",
+    "'verification' records how each entry was checked on October 31, 2026: 'web' = the operator's own page was read; 'maps' = Google Places listing (name, address, coordinates, hours); 'unverified' = needs a phone call before the demo.",
+    "'exclusions' lists injuries the site says it will not see. The engine must skip a site whose exclusions match the user's triggering rule (see 'excludeIfTrigger').",
+    "'payersAccepted' is left null everywhere. Do not guess. Fill from each operator's site or a phone call before any payer filtering is shown to a user.",
+    "Coordinates are from Google Places. Hours cover the full week as of November 3, 2026; the app should refresh hours from MapKit at runtime and treat this table as a curated seed, not the source of truth.",
+    "v0.3 (November 2, 2026): added 'categories' (a list) to every site. A site can match more than one care setting; every urgent care with X-ray also counts as plain 'urgent_care'. Added primary_care sites so skin and soft-tissue results have real destinations. 'category' is kept as the primary label for display.",
+    "November 3, 2026: phone numbers and full-week hours filled from Google Places for every site that lacked them. SSM Bone & Joint Injury Clinic removed (see verifyBeforeDemo).",
+    "November 4, 2026: added VA and tribal sites with a 'group' field (va or tribal). Sites without 'group' are open to everyone. Group sites appear only when the user taps VA or Tribal health on the result. Researched from va.gov, ihs.gov, okcic.com, tribal health sites, and Google Places.",
+    "December 2, 2026: four urgent cares rechecked on the operators' own sites for the December 5 demo. uc_access_nw_expy renamed Integrity Urgent Care (X-ray confirmed). uc_ssm_santa_fe X-ray confirmed. uc_icare_uptown and uc_allset_downtown still need a phone call for X-ray. No site posts special hours for Saturday, December 5. Five sites still have no coordinates (ow_mercy_nw50, ow_mercy_se67, oc_ou_ortho, oc_integris_central, uc_mercy_gohealth_midwest_city); fill them before any real user."
+  ],
+  "tableVersion": "0.3",
+  "city": "Oklahoma City, OK",
+  "centerLat": 35.4676,
+  "centerLng": -97.5164,
+  "timeZone": "America/Chicago",
+  "sites": [
+    {
+      "id": "ed_st_anthony",
+      "name": "SSM Health St. Anthony Hospital Emergency Room",
+      "category": "emergency_department",
+      "address": "1000 N Lee Ave, Oklahoma City, OK 73102",
+      "lat": 35.47802,
+      "lng": -97.52353,
+      "phone": "405-272-7000",
+      "hours": "Open 24 hours",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJnetIQjMXsocRUxnpZuEc36I",
+      "_note": "Closest ED to downtown and to The Park Harvey. Default Level 1 site for the demo.",
+      "categories": [
+        "emergency_department"
+      ]
+    },
+    {
+      "id": "ed_ou_medical_center",
+      "name": "OU Health University of Oklahoma Medical Center Emergency Room",
+      "category": "emergency_department",
+      "address": "700 NE 13th St, Oklahoma City, OK 73104",
+      "lat": 35.4817,
+      "lng": -97.50168,
+      "phone": "572-244-2510",
+      "hours": "Open 24 hours",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJqXWlwxUXsocR2YKjVDRtH50",
+      "_note": "Level I trauma center. Preferred Level 1 site when q06_mechanism (high-energy) fires.",
+      "categories": [
+        "emergency_department"
+      ]
+    },
+    {
+      "id": "ed_integris_baptist",
+      "name": "INTEGRIS Health Baptist Medical Center Emergency Department",
+      "category": "emergency_department",
+      "address": "3300 Northwest Expressway, Oklahoma City, OK 73112",
+      "lat": 35.52976,
+      "lng": -97.57717,
+      "phone": "405-949-3011",
+      "hours": "Open 24 hours",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJVef-mvEasocRNXi_MvXlbPs",
+      "categories": [
+        "emergency_department"
+      ]
+    },
+    {
+      "id": "ed_integris_southwest",
+      "name": "INTEGRIS Health Southwest Medical Center Emergency Department",
+      "category": "emergency_department",
+      "address": "4401 S Western Ave, Oklahoma City, OK 73109",
+      "lat": 35.42216,
+      "lng": -97.53275,
+      "phone": "405-636-7000",
+      "hours": "Open 24 hours",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJIwmWEFcRsocRewobAvEKJJk",
+      "categories": [
+        "emergency_department"
+      ]
+    },
+    {
+      "id": "ow_mercy_nw50",
+      "name": "Mercy Orthopedics Walk-in Care, NW 50th Street",
+      "category": "ortho_walkin",
+      "address": "3301 NW 50th St, Suite 100, Oklahoma City, OK 73112",
+      "lat": null,
+      "lng": null,
+      "phone": "(405) 947-0911",
+      "hours": "Mon to Fri 8:00 AM to 3:00 PM (walk-in orthopedic care)",
+      "xray": null,
+      "exclusions": [
+        "chronic pain over 2 weeks",
+        "back or neck injury",
+        "head injury or concussion",
+        "facial injury",
+        "dislocation",
+        "open wound or laceration",
+        "multiple joint injuries",
+        "motor vehicle accident",
+        "already seen by primary care for this injury",
+        "age under 4"
+      ],
+      "excludeIfTrigger": [
+        "q04b_embedded",
+        "q04c_bite",
+        "q04d_gaping",
+        "q10_dislocation",
+        "q19_gradual_or_chronic"
+      ],
+      "regionsExcluded": [
+        "neck",
+        "back"
+      ],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": null,
+      "_note": "Operator page read October 31, 2026. Treats new injuries from the past two weeks: fractures, sprains, swollen joints, strains, sports injuries of foot, ankle, leg, knee, hip, shoulder, elbow, arm, wrist, hand. Coordinates to be resolved by MapKit at runtime. X-ray not stated; fracture care implies imaging, confirm by phone.",
+      "categories": [
+        "ortho_walkin"
+      ]
+    },
+    {
+      "id": "ow_mercy_se67",
+      "name": "Mercy Orthopedics Walk-in Care, SE 67th Street",
+      "category": "ortho_walkin",
+      "address": "5600 SE 67th St, Suite 200, Oklahoma City, OK 73135",
+      "lat": null,
+      "lng": null,
+      "phone": "(405) 947-0911",
+      "hours": "Mon to Fri 8:00 AM to 3:00 PM (walk-in orthopedic care)",
+      "xray": null,
+      "exclusions": [
+        "chronic pain over 2 weeks",
+        "back or neck injury",
+        "head injury or concussion",
+        "facial injury",
+        "dislocation",
+        "open wound or laceration",
+        "multiple joint injuries",
+        "motor vehicle accident",
+        "already seen by primary care for this injury",
+        "age under 4"
+      ],
+      "excludeIfTrigger": [
+        "q04b_embedded",
+        "q04c_bite",
+        "q04d_gaping",
+        "q10_dislocation",
+        "q19_gradual_or_chronic"
+      ],
+      "regionsExcluded": [
+        "neck",
+        "back"
+      ],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": null,
+      "_note": "Same exclusions as NW 50th. Coordinates to be resolved by MapKit at runtime.",
+      "categories": [
+        "ortho_walkin"
+      ]
+    },
+    {
+      "id": "sm_midtown_ortho_sports",
+      "name": "Mid Town Orthopedic and Sports Medicine",
+      "category": "sports_med_clinic",
+      "address": "400 NW 13th St, Oklahoma City, OK 73103",
+      "lat": 35.48208,
+      "lng": -97.51924,
+      "phone": "405-272-8326",
+      "hours": "Mon to Thu 8:00 AM to 4:00 PM; Fri 8:00 to 11:00 AM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJbVaefzYXsocRea2DCFaJcLk",
+      "_note": "Closest sports medicine listing to downtown. Confirm whether same-day injury visits are offered; if yes, add a second entry under sports_med_walkin.",
+      "categories": [
+        "sports_med_clinic"
+      ]
+    },
+    {
+      "id": "sm_okc_ortho_sports_pain",
+      "name": "Oklahoma City Orthopedics, Sports and Pain Medicine",
+      "category": "sports_med_clinic",
+      "address": "13100 N Western Ave, Suite 200, Oklahoma City, OK 73114",
+      "lat": 35.60287,
+      "lng": -97.53071,
+      "phone": "405-418-4500",
+      "hours": "Mon to Thu 8:30 AM to 5:00 PM; Fri 8:30 AM to 2:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJUTM65sccsocRMET0BXHp2vU",
+      "categories": [
+        "sports_med_clinic"
+      ]
+    },
+    {
+      "id": "oc_osoi_midtown",
+      "name": "SSM Health Bone & Joint, Oklahoma Sports and Orthopedics Institute, Midtown",
+      "category": "ortho_clinic",
+      "address": "1110 N Lee Ave, Suite 200, Oklahoma City, OK 73103",
+      "lat": 35.47926,
+      "lng": -97.52398,
+      "phone": "405-218-2530",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJOUhKZTwXsocRKslN2rCsa6E",
+      "_note": "Default Level 3 ortho clinic for the demo (closest to downtown).",
+      "categories": [
+        "ortho_clinic"
+      ]
+    },
+    {
+      "id": "oc_ou_ortho",
+      "name": "OU Health Orthopedic Services, Professional Office Building",
+      "category": "ortho_clinic",
+      "address": "711 Stanton L. Young Blvd, Suite 111, Oklahoma City, OK 73104",
+      "lat": null,
+      "lng": null,
+      "phone": "(572) 244-4206",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": null,
+      "_note": "Operator page read October 31, 2026. Coordinates to be resolved by MapKit at runtime.",
+      "categories": [
+        "ortho_clinic"
+      ]
+    },
+    {
+      "id": "oc_integris_central",
+      "name": "INTEGRIS Health Medical Group Orthopedics Central",
+      "category": "ortho_clinic",
+      "address": "5401 N Portland Ave, Suite 600, Oklahoma City, OK 73112",
+      "lat": null,
+      "lng": null,
+      "phone": "405-713-9940",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": null,
+      "categories": [
+        "ortho_clinic"
+      ]
+    },
+    {
+      "id": "oc_optima",
+      "name": "Optima Orthopedics",
+      "category": "ortho_clinic",
+      "address": "3705 NW 63rd St, Suite 201, Oklahoma City, OK 73116",
+      "lat": 35.53735,
+      "lng": -97.58421,
+      "phone": "405-445-0155",
+      "hours": "Mon to Fri 9:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJ61rwb4QbsocRguCjSeJt9-k",
+      "categories": [
+        "ortho_clinic"
+      ]
+    },
+    {
+      "id": "oc_mcbride",
+      "name": "McBride Orthopedic Hospital",
+      "category": "ortho_clinic",
+      "address": "9600 Broadway Extension, Oklahoma City, OK 73114",
+      "lat": 35.56834,
+      "lng": -97.51089,
+      "phone": "405-486-2100",
+      "hours": "Open 24 hours (hospital); clinic hours vary",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJWwn8qDQXsocRe8l4l6X2fZU",
+      "_note": "Orthopedic specialty hospital. Confirm whether it runs a walk-in injury clinic; if yes, duplicate under ortho_walkin.",
+      "categories": [
+        "ortho_clinic",
+        "spine_clinic"
+      ]
+    },
+    {
+      "id": "uc_allset_downtown",
+      "name": "INTEGRIS Health AllSet Urgent Care, Downtown",
+      "category": "urgent_care_xray",
+      "address": "1116 N Robinson Ave, Oklahoma City, OK 73103",
+      "lat": 35.47886,
+      "lng": -97.51587,
+      "phone": "405-427-4951",
+      "hours": "Mon to Sun 8:00 AM to 8:00 PM",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJRyLQn84XsocRDqXp7PgBPyM",
+      "_note": "AllSet's site lists X-ray among services. Closest urgent care to downtown. Default Level 2 fallback when ortho walk-ins are closed (they close at 3 PM). December 2, 2026: the operator's Downtown page would not load; hours and X-ray rest on Google Places and directories. Verify by phone.",
+      "categories": [
+        "urgent_care_xray",
+        "urgent_care"
+      ]
+    },
+    {
+      "id": "uc_ssm_santa_fe",
+      "name": "SSM Health Urgent Care, N Santa Fe",
+      "category": "urgent_care_xray",
+      "address": "6201 N Santa Fe Ave, Suite 1010, Oklahoma City, OK 73118",
+      "lat": 35.53531,
+      "lng": -97.51305,
+      "phone": "405-772-8687",
+      "hours": "Mon to Sun 8:00 AM to 7:45 PM",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": "ChIJiaw66JEZsocREbb3Aks0cDQ",
+      "_note": "The operator's page (getcare.ssmhealth.com, read December 2, 2026) confirms on-site X-ray, walk-ins, sprains, minor fractures, cuts that may need stitches, and 8:00 AM to 7:45 PM every day.",
+      "categories": [
+        "urgent_care_xray",
+        "urgent_care"
+      ]
+    },
+    {
+      "id": "uc_access_nw_expy",
+      "name": "Integrity Urgent Care, NW Expressway",
+      "category": "urgent_care_xray",
+      "address": "3617 Northwest Expressway, Oklahoma City, OK 73112",
+      "lat": 35.53431,
+      "lng": -97.58236,
+      "phone": "405-835-2771",
+      "hours": "Mon to Sun 8:00 AM to 8:00 PM",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": "ChIJfQGh9ZoasocR1wxo1Tz3KAg",
+      "_note": "Renamed in late 2026; formerly Access Medical Center Urgent Care (NextCare). The operator's page (integrityuc.com, read December 2, 2026) confirms on-site X-ray, walk-ins, and 8 AM to 8 PM every day.",
+      "categories": [
+        "urgent_care_xray",
+        "urgent_care"
+      ]
+    },
+    {
+      "id": "uc_icare_uptown",
+      "name": "iCare Centers Urgent Care, Uptown",
+      "category": "urgent_care_xray",
+      "address": "2020 NW 23rd St, Oklahoma City, OK 73106",
+      "lat": 35.49295,
+      "lng": -97.54653,
+      "phone": "405-913-7639",
+      "hours": "Mon to Sun 8:00 AM to 8:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJ387AGBIRsocRq9FnOIRvnSM",
+      "_note": "The operator's page (icarecenters.com, read December 2, 2026) confirms walk-ins and 8 AM to 8 PM. X-ray is listed company-wide, not for this location. Verify by phone.",
+      "categories": [
+        "urgent_care_xray",
+        "urgent_care"
+      ]
+    },
+    {
+      "id": "uc_mercy_gohealth_midwest_city",
+      "name": "Mercy-GoHealth Urgent Care, Midwest City",
+      "category": "urgent_care_xray",
+      "address": "5912-B SE 15th St, Midwest City, OK 73110",
+      "lat": null,
+      "lng": null,
+      "phone": "(405) 455-8010",
+      "hours": "Mon to Fri 8:00 AM to 8:00 PM; Sat and Sun 9:00 AM to 5:00 PM",
+      "xray": true,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "placeId": null,
+      "_note": "Operator page lists X-ray among services. Included as a weekend-hours example; several other Mercy-GoHealth OKC locations exist and can be added the same way.",
+      "categories": [
+        "urgent_care_xray",
+        "urgent_care"
+      ]
+    },
+    {
+      "id": "pc_integris_downtown",
+      "name": "INTEGRIS Health Medical Group Downtown",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "address": "117 Park Ave, Oklahoma City, OK 73102",
+      "lat": 35.4690072,
+      "lng": -97.5152906,
+      "phone": "405-606-2260",
+      "hours": "Mon to Fri 7:00 AM to 4:00 PM",
+      "xray": false,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJPVHeSS8XsocR169PNR7CjEY",
+      "_note": "Closest primary care to downtown. New-patient availability not confirmed; most primary care offices need an appointment."
+    },
+    {
+      "id": "pc_integris_southwest",
+      "name": "INTEGRIS Health Medical Group Southwest",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "address": "4221 S Western Ave #3030, Oklahoma City, OK 73109",
+      "lat": 35.4226265,
+      "lng": -97.5325008,
+      "phone": "405-636-7650",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": false,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJ3c7MI1cRsocRiCeypdpc9f0",
+      "_note": "South side primary care."
+    },
+    {
+      "id": "pc_integris_central",
+      "name": "INTEGRIS Health Medical Group Central",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "address": "3400 Northwest Expressway, Bldg C Suite 500, Oklahoma City, OK 73112",
+      "lat": 35.5304487,
+      "lng": -97.5775003,
+      "phone": "405-945-4589",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": false,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJ46E48_EasocRPJ7twshPC4c",
+      "_note": "Northwest primary care near INTEGRIS Baptist."
+    },
+    {
+      "id": "pc_okc_primary_care",
+      "name": "OKC Primary Care",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "address": "4631 N May Ave, Oklahoma City, OK 73112",
+      "lat": 35.5186497,
+      "lng": -97.5660437,
+      "phone": "405-604-0004",
+      "hours": "Mon to Thu 8:00 AM to 5:00 PM",
+      "xray": false,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJN1hfbWh1e4wRuxWqwfOfP6c",
+      "_note": "Independent primary care practice. Closed Fridays."
+    },
+    {
+      "id": "uc_today_clinic_central",
+      "name": "Today Clinic Primary & Urgent Care, Central OKC",
+      "category": "urgent_care",
+      "categories": [
+        "urgent_care",
+        "primary_care"
+      ],
+      "address": "701 NE 36th St, Oklahoma City, OK 73105",
+      "lat": 35.5080747,
+      "lng": -97.5005846,
+      "phone": "405-631-0611",
+      "hours": "Mon to Fri 10:00 AM to 5:00 PM",
+      "xray": false,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJyd6bg98ZsocRMOMs_dpdS1Y",
+      "_note": "Walk-in primary and urgent care, northeast side. X-ray on site not confirmed, so it is not listed as urgent_care_xray."
+    },
+    {
+      "id": "uc_first_med_nw39",
+      "name": "First Med Urgent Care",
+      "category": "urgent_care",
+      "categories": [
+        "urgent_care"
+      ],
+      "address": "4510 NW 39th St, Oklahoma City, OK 73122",
+      "lat": 35.5109498,
+      "lng": -97.6024345,
+      "phone": "405-495-5841",
+      "hours": "Mon to Sun 8:00 AM to 7:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "placeId": "ChIJr-Usx68asocRBqNnfI8VVJM",
+      "_note": "Open 7 days. X-ray on site not confirmed; add to urgent_care_xray once confirmed."
+    },
+    {
+      "id": "va_okc_ed",
+      "name": "Oklahoma City VA Medical Center Emergency Department",
+      "category": "emergency_department",
+      "categories": [
+        "emergency_department"
+      ],
+      "group": "va",
+      "address": "921 NE 13th St, Oklahoma City, OK 73104",
+      "lat": 35.4824555,
+      "lng": -97.49643169,
+      "phone": "405-456-1000",
+      "hours": "Open 24 hours",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov location page. No referral needed."
+    },
+    {
+      "id": "va_okc_urgent",
+      "name": "Oklahoma City VA Medical Center Urgent Care",
+      "category": "urgent_care",
+      "categories": [
+        "urgent_care"
+      ],
+      "group": "va",
+      "address": "921 NE 13th St, Oklahoma City, OK 73104 (first floor)",
+      "lat": 35.4824555,
+      "lng": -97.49643169,
+      "phone": "405-456-1000",
+      "hours": "Mon to Fri 8:00 AM to 6:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov: walk-in care for minor injuries, sprains, strains. Weekend hours contradictory on va.gov; listed as weekdays only until confirmed."
+    },
+    {
+      "id": "va_south_okc",
+      "name": "South Oklahoma City VA Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "va",
+      "address": "7919 Mid-America Blvd, Suite 250, Oklahoma City, OK 73135",
+      "lat": 35.38760271,
+      "lng": -97.41265753,
+      "phone": "405-855-6000",
+      "hours": "Mon to Fri 7:00 AM to 4:30 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov."
+    },
+    {
+      "id": "va_north_may",
+      "name": "North May VA Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "va",
+      "address": "2915 Pine Ridge Rd, Oklahoma City, OK 73120",
+      "lat": 35.59253852,
+      "lng": -97.568442,
+      "phone": "405-752-6500",
+      "hours": "Mon to Fri 8:00 AM to 4:30 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov."
+    },
+    {
+      "id": "va_north_okc",
+      "name": "North Oklahoma City VA Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "va",
+      "address": "14400 Bogert Pkwy, Suite 100, Oklahoma City, OK 73134",
+      "lat": 35.617302,
+      "lng": -97.57314,
+      "phone": "405-302-1500",
+      "hours": "Mon to Fri 8:00 AM to 4:30 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov."
+    },
+    {
+      "id": "va_shawnee",
+      "name": "Shawnee VA Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "va",
+      "address": "3700 N Kickapoo Ave, Suite 100, Shawnee, OK 74804",
+      "lat": 35.3673,
+      "lng": -96.92983946,
+      "phone": "405-214-1700",
+      "hours": "Mon to Fri 8:00 AM to 4:30 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "va.gov."
+    },
+    {
+      "id": "tr_okcic_main",
+      "name": "Oklahoma City Indian Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "4913 W Reno Ave, Oklahoma City, OK 73127",
+      "lat": 35.4651749,
+      "lng": -97.6076654,
+      "phone": "405-948-4900",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "okcic.com and ihs.gov. Urban Indian program. After-hours nurse line 1-888-591-8127."
+    },
+    {
+      "id": "tr_okcic_cc_annarbor",
+      "name": "Oklahoma City Indian Clinic Convenience Care",
+      "category": "urgent_care",
+      "categories": [
+        "urgent_care"
+      ],
+      "group": "tribal",
+      "address": "309 S Ann Arbor Ave, Oklahoma City, OK 73128",
+      "lat": 35.4630438,
+      "lng": -97.610526,
+      "phone": "405-948-4900",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "okcic.com: same-day care for sprains, strains, cuts, scrapes; appointments encouraged. Phone is main line, ask for extension 142."
+    },
+    {
+      "id": "tr_okcic_cc_south",
+      "name": "Oklahoma City Indian Clinic Convenience Care South",
+      "category": "urgent_care",
+      "categories": [
+        "urgent_care"
+      ],
+      "group": "tribal",
+      "address": "1100 SW 89th St, Oklahoma City, OK 73139",
+      "lat": 35.3766267,
+      "lng": -97.5351845,
+      "phone": "405-814-3400",
+      "hours": "Mon to Fri 8:00 AM to 7:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "okcic.com. Appointments encouraged."
+    },
+    {
+      "id": "tr_ihs_elreno",
+      "name": "El Reno Indian Health Center",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "1801 Parkview Dr, El Reno, OK 73036",
+      "lat": 35.530187,
+      "lng": -97.9768373,
+      "phone": "405-295-1500",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "web",
+      "_note": "ihs.gov. IHS operated. Lists orthopedics and wound care."
+    },
+    {
+      "id": "tr_ast_littleaxe",
+      "name": "Absentee Shawnee Little Axe Health Center",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "15951 Little Axe Dr, Norman, OK 73026",
+      "lat": 35.2346881,
+      "lng": -97.2064653,
+      "phone": "405-447-0300",
+      "hours": "Mon to Fri 7:30 AM to 6:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "Address and phone from asthealth.org; hours from Google Places."
+    },
+    {
+      "id": "tr_ast_shawnee",
+      "name": "Absentee Shawnee Shawnee Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "2029 S Gordon Cooper Dr, Shawnee, OK 74801",
+      "lat": 35.2946422,
+      "lng": -96.92459,
+      "phone": "405-878-5850",
+      "hours": "Mon to Fri 7:30 AM to 6:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "Address and phone from asthealth.org (same-day clinic listed); hours from Google Places."
+    },
+    {
+      "id": "tr_cpn_west",
+      "name": "Citizen Potawatomi Nation West Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "781 Grand Casino Blvd, Shawnee, OK 74804",
+      "lat": 35.3810898,
+      "lng": -97.0615719,
+      "phone": "405-964-5770",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "potawatomi.org; hours from Google Places (opens 7:40 most days)."
+    },
+    {
+      "id": "tr_cpn_east",
+      "name": "Citizen Potawatomi Nation East Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "2307 S Gordon Cooper Dr, Shawnee, OK 74801",
+      "lat": 35.2922832,
+      "lng": -96.9248771,
+      "phone": "405-273-5236",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "potawatomi.org; hours from Google Places."
+    },
+    {
+      "id": "tr_kickapoo",
+      "name": "Kickapoo Tribal Health Center",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "105365 S Hwy 102, McLoud, OK 74851",
+      "lat": 35.4867265,
+      "lng": -97.089357,
+      "phone": "405-964-2081",
+      "hours": "Mon to Thu 8:00 AM to 5:00 PM; Fri 8:00 AM to 2:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "Google Places; phone also on an IHS list."
+    },
+    {
+      "id": "tr_chickasaw_purcell",
+      "name": "Chickasaw Nation Purcell Health Clinic",
+      "category": "primary_care",
+      "categories": [
+        "primary_care"
+      ],
+      "group": "tribal",
+      "address": "1438 Hardcastle Blvd, Purcell, OK 73080",
+      "lat": 34.9953117,
+      "lng": -97.3697357,
+      "phone": "405-527-4700",
+      "hours": "Mon to Fri 8:00 AM to 5:00 PM",
+      "xray": null,
+      "exclusions": [],
+      "excludeIfTrigger": [],
+      "regionsExcluded": [],
+      "payersAccepted": null,
+      "verification": "maps",
+      "_note": "chickasawnationhealth.net; hours from Google Places."
+    }
+  ],
+  "demoDefaults": {
+    "_note": "Which site each December 5 demo case should land on, assuming the demo runs from downtown Oklahoma City on a weekday afternoon.",
+    "C01_level1": "ed_st_anthony",
+    "C11_level2_weekday_before_3pm": "ow_mercy_nw50",
+    "C11_level2_after_3pm_or_weekend": "uc_allset_downtown",
+    "C31_level4": "no site; home care card with recheck prompt",
+    "C48_treated_routine": "no site; Call-the-office card (treating_provider)",
+    "C53_level4_skin": "no site; home care card with wound advice"
+  },
+  "verifyBeforeDemo": [
+    "ow_mercy_nw50 and ow_mercy_se67: confirm X-ray on site.",
+    "uc_icare_uptown and uc_allset_downtown: confirm X-ray on site by phone; drop any that do not have it. (uc_ssm_santa_fe and uc_access_nw_expy confirmed on the operators' sites December 2, 2026.)",
+    "sm_midtown_ortho_sports: confirm same-day injury visits.",
+    "oc_mcbride: confirm whether a walk-in injury clinic operates.",
+    "All sites: payersAccepted left null; fill only from operator sources.",
+    "pc_* sites: confirm each takes same-week visits for a new patient with an injury; if not, keep urgent_care first for Level 3 skin cases.",
+    "uc_today_clinic_central and uc_first_med_nw39: confirm X-ray on site; if yes, add 'urgent_care_xray' to categories.",
+    "oc_mcbride: confirm spine clinic access before relying on the spine_clinic category.",
+    "ow_ssm_injury_clinic REMOVED November 3, 2026: public reviews say it is run by ER staff, needs a referral, and is not a walk-in. Re-add only after a phone call confirms walk-in injury visits.",
+    "va_okc_urgent: confirm weekend hours (va.gov is contradictory).",
+    "tr_* sites with verification 'maps': confirm hours by phone.",
+    "Absentee Shawnee PlusCare walk-in clinic left out: two addresses on the tribe's own site and no hours.",
+    "va_okc_urgent and the Oklahoma City Indian Clinic Convenience Care sites: confirm X-ray on site; if yes, add urgent_care_xray to categories so they match Level 2 bone or joint results."
+  ]
+}

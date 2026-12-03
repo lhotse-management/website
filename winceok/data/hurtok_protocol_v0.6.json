@@ -1,0 +1,1595 @@
+{
+  "_readme": [
+    "WinceOK Triage Protocol v0.6. This file is the clinical content of the app.",
+    "Product thesis: help a person tell the difference between being hurt and being injured, and tell them where to go.",
+    "Scope A: limbs, neck, back, plus skin injuries below the neck. Head, face, eyes, burns, chest or abdominal trauma are deflected.",
+    "v0.6 (November 2, 2026): opening screen sets three flags (who, injuryType, alreadyTreated); red flags are filtered by injuryType; emergency shortcut; alreadyTreated branch; self-care gate collapsed to 3 (+1 for skin); risk modifiers on one screen; care settings chosen by level AND injuryType; result copy rewritten for a stressed reader; proxy wording for caregivers. Engine safety logic unchanged.",
+    "Fields beginning with an underscore are notes for humans. The engine ignores them.",
+    "Engine walk: scopeGate -> opening -> (emergency shortcut ends at Level 1) -> (alreadyTreated branch) -> level1Screen questions filtered by region and injuryType (first YES fires, session ends) -> selfCareGate -> if all YES: remaining fastPathRequired questions, else full filtered list -> level from first trigger or from the gate -> riskModifiers (raise one, once) -> photoRules (floors only) -> repeatUseRule.",
+    "Every question has 'text' (self) and 'textProxy' (answering for someone else). The engine shows textProxy when who == 'other'.",
+    "Sources: NHS Sprains and strains; NHS Cuts and grazes; ACS National Guideline for Field Triage 2021; Ottawa weight-bearing item; STCC user's guide (structure only); ESI 5th ed (level definitions). Evidence for the v0.6 flow is in Docs/HurtOK_UX_Review.md.",
+    "Status: partial review only. Dr. James Lee (podiatrist) reviewed v0.6.2 on November 30, 2026: logic and structure, plus foot, ankle, lower-leg, and wound items. Neck, back, and upper-limb items are not reviewed. There is no full physician sign-off and reviewedBy stays null. '_review' marks items still open. See _reviewLog.",
+    "November 2, 2026 (copy only): added whyText to t01 to t05 and whyTextProxy everywhere so the 'Because' line reads correctly in caregiver mode. No rule, level, or care setting changed.",
+    "November 2, 2026 (copy only, round 2): treated Level 2 body text, treatedLevel2 care advice, goNowByType.treated, and labelSkin on body regions. Physician to review treatedLevel2 and goNowByType.treated. No rule, level, or care setting changed.",
+    "November 3, 2026: added careAdvice.goNowByTypeV2 (each go-now sign now carries its destination and a careSetting for the site lookup) and careAdvice.treatedUnreachable. goNowByType is kept for one version and will be removed in v0.7. Physician to review the destinations.",
+    "November 3, 2026 (v0.6.1): engineRules.skipQuestionsAtGateFloor (safety-neutral tap reduction); whereToGo block and careSettings.labelShort; Level 3 body wording; goNowByTypeV2 reordered urgent care first with intro line. Physician to review the go-now order.",
+    "November 3, 2026: questionSections added (screen labels only, no engine effect).",
+    "November 3, 2026 (v0.6.1 copy): whereToGo prefix removed; whyTexts.selfCareGateNo; selfCareGate.level3HintRule; go-now grouped by destination.",
+    "November 3, 2026 (v0.6.2): photoRules rewritten. Observations now match the questions (ph_wound removed; ph_gaping, ph_embedded, ph_infection added). Each has relatedQuestion and userLabel. Photo screen copy, question note, caution line, and result line added. Floors still only raise. Physician to review the observation list and floors.",
+    "November 4, 2026: removed photoRules.screen.noFindings and .offline. The user is never told the photo found nothing or failed; the result silently uses all information available.",
+    "November 4, 2026: caregiver wording (textProxy, noMessageProxy, yesMessageProxy) added to the scope gate. Copy only.",
+    "November 4, 2026: coverageGroups block added (VA and tribal health, result screen only, no engine effect). Coverage wording to be reviewed.",
+    "November 8, 2026 (copy only): product renamed from HurtOK to WinceOK in productName, engineName, the scope gate messages, and the disclaimer. No rule, level, or care setting changed.",
+    "November 30, 2026 (v0.6.3): Dr. James Lee returned his review of v0.6.2. His marks are applied below. Items he did not mark are unchanged and stay open for physician review. Full log: project doc WinceOK_Dr_Lee_Review_Log.",
+    "November 30, 2026 (v0.6.3), per Dr. Lee: q04b_embedded names dirt and debris in text and textProxy (the caregiver text gained the same example list). Level unchanged.",
+    "November 30, 2026 (v0.6.3), per Dr. Lee: q15_infection assigns Level 1 when the user has diabetes (yesAssignsLevelWithModifier, whyTextWithModifier). Without diabetes it stays Level 2.",
+    "November 30, 2026 (v0.6.3), per Dr. Lee: alreadyTreatedBranch t03_infection and t04_opened raised from Level 2 to Level 1. To match, the fever, chills, or red streaks sign in careAdvice.goNowByTypeV2.treated now points to the emergency department, and goNowByTypeV2.introByType.treated was added. Physician to review the t04 scope and the new intro.",
+    "November 30, 2026 (v0.6.3): diabetes split out of rm_immune into rm_diabetes, asked on its own screen after the Level 1 screen and before the self-care gate. YES turns the fast path off, so a user with diabetes always gets the full question list. Reason, from Dr. Lee: pain is not a good gauge of severity, and the gate opens on mild pain. rm_diabetes still raises one level, once, with the other modifiers, so no result is less urgent than under v0.6.2. rm_immune now reads weakened immune system or bleeding disorder. skipQuestionsAtGateFloor applies only when a gate answer is NO. questionSections.healthQuestion added. This is Wyatt's design decision from Dr. Lee's comments; physician to review.",
+    "November 30, 2026: not added yet, waiting on Dr. Lee's answers: a toe and ankle movement question, a blister or dark discoloration question, redness intensity, a minimum level for a foot wound with diabetes, and whether Level 1 for diabetes extends to age 65 and older or other immune conditions.",
+    "December 2, 2026 (copy only): photoRules.screen.privacy corrected. The old line said the photo is not saved anywhere; Anthropic, which reads the photo, keeps API inputs for up to 30 days. The line now names the AI service and says so. No rule, level, or care setting changed."
+  ],
+  "protocolVersion": "0.6.3",
+  "lastUpdated": "2026-11-30",
+  "reviewedBy": null,
+  "scopeGate": {
+    "_note": "Asked before anything else. A NO on either ends the session with the deflection message.",
+    "questions": [
+      {
+        "id": "gate_adult",
+        "text": "Are you 18 or older?",
+        "noMessage": "WinceOK is for adults. For a child or teen, call their doctor, a nurse line, or 911 if it is an emergency.",
+        "textProxy": "Are they 18 or older?",
+        "noMessageProxy": "WinceOK is for adults. For a child or teen, call their doctor, a nurse line, or 911 if it is an emergency."
+      },
+      {
+        "id": "gate_scope",
+        "text": "Is this an injury to an arm, leg, hand, foot, neck, or back, or a cut, scrape, bruise, or bite on the body?",
+        "noMessage": "WinceOK does not yet cover head, face, or eye injuries, burns, or injuries to the chest or belly. For those, call 911 if it is an emergency, or call your doctor or a nurse line.",
+        "textProxy": "Is this an injury to their arm, leg, hand, foot, neck, or back, or a cut, scrape, bruise, or bite on the body?"
+      },
+      {
+        "id": "gate_head",
+        "text": "Did you also hit your head, lose consciousness, or hurt your face or eyes?",
+        "yesMessage": "Head, face, and eye injuries are outside what WinceOK covers right now. Please call 911 if you passed out, are confused, vomiting, or have a severe headache. Otherwise call your doctor or a nurse line today.",
+        "yesEndsSession": true,
+        "_note": "Asked as a YES-ends question so a limb injury with a head strike is not triaged by the limb alone.",
+        "textProxy": "Did they also hit their head, lose consciousness, or hurt their face or eyes?",
+        "yesMessageProxy": "Head, face, and eye injuries are outside what WinceOK covers right now. Call 911 if they passed out, are confused, vomiting, or have a severe headache. Otherwise call their doctor or a nurse line today."
+      }
+    ]
+  },
+  "bodyRegions": [
+    {
+      "id": "shoulder",
+      "label": "Shoulder or upper arm",
+      "group": "upper",
+      "labelSkin": "Upper arm or shoulder"
+    },
+    {
+      "id": "elbow",
+      "label": "Elbow or forearm",
+      "group": "upper",
+      "labelSkin": "Forearm or elbow"
+    },
+    {
+      "id": "wrist_hand",
+      "label": "Wrist, hand, or fingers",
+      "group": "upper",
+      "labelSkin": "Hand, wrist, or fingers"
+    },
+    {
+      "id": "hip_thigh",
+      "label": "Hip or thigh",
+      "group": "lower",
+      "labelSkin": "Thigh or hip"
+    },
+    {
+      "id": "knee",
+      "label": "Knee or lower leg",
+      "group": "lower",
+      "labelSkin": "Lower leg or knee"
+    },
+    {
+      "id": "ankle_foot",
+      "label": "Ankle, foot, or toes",
+      "group": "lower",
+      "labelSkin": "Foot, ankle, or toes"
+    },
+    {
+      "id": "neck",
+      "label": "Neck",
+      "group": "spine"
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "group": "spine"
+    },
+    {
+      "id": "skin_trunk",
+      "label": "Cut, scrape, bruise, or bite on the chest, belly, or buttocks (skin only)",
+      "group": "skin",
+      "_note": "Skin-only injuries on the trunk. Deep trunk trauma is out of scope and the gate deflects it.",
+      "labelSkin": "Chest, belly, or buttocks"
+    }
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "name": "Emergency",
+      "meaning": "Possible threat to life or limb. Needs emergency department resources now.",
+      "esiAnalogue": "ESI 1 to 2",
+      "careSettings": [
+        "emergency_department"
+      ],
+      "timeframe": "Now",
+      "userHeadline": "Go to an emergency department now.",
+      "userBody": "Call 911, or have someone drive you. Do not drive yourself. Do not eat or drink until you are seen.",
+      "siteLookup": "nearest_ed_only",
+      "userHeadlineProxy": "Get them to an emergency department now.",
+      "userBodyProxy": "Call 911, or drive them. Do not let them eat or drink until they are seen.",
+      "whyPrefix": "Because"
+    },
+    {
+      "id": 2,
+      "name": "Same-day imaging",
+      "meaning": "Likely needs an X-ray or a joint put back in place today. One or two resources.",
+      "esiAnalogue": "ESI 3 to 4",
+      "careSettings": [
+        "ortho_walkin",
+        "sports_med_walkin",
+        "urgent_care_xray"
+      ],
+      "timeframe": "Today",
+      "userHeadline": "Be seen today.",
+      "userBody": "Go to the place below today. If it gets worse before you get there, go to an emergency department instead.",
+      "siteLookup": "category_filtered",
+      "userHeadlineProxy": "They need to be seen today.",
+      "userBodyProxy": "Take them to the place below today. If it gets worse on the way, go to an emergency department instead.",
+      "whyPrefix": "Because"
+    },
+    {
+      "id": 3,
+      "name": "Scheduled evaluation",
+      "meaning": "Needs an exam but no urgent imaging. Zero to one resource.",
+      "esiAnalogue": "ESI 4 to 5",
+      "careSettings": [
+        "ortho_clinic",
+        "sports_med_clinic",
+        "primary_care"
+      ],
+      "timeframe": "Within 2 to 3 days",
+      "userHeadline": "Make an appointment in the next 2 to 3 days.",
+      "userBody": "Call one of the places below and ask for the first open visit. Until then, rest it, ice it, and use over-the-counter pain medicine if it is safe for you.",
+      "siteLookup": "category_filtered",
+      "userHeadlineProxy": "Get them an appointment in the next 2 to 3 days.",
+      "userBodyProxy": "Call one of the places below and ask for the first open visit. Until then, have them rest it, ice it, and use over-the-counter pain medicine if it is safe for them.",
+      "whyPrefix": "Because"
+    },
+    {
+      "id": 4,
+      "name": "Self-care",
+      "meaning": "Mild, function intact, no red flags. No resources needed now.",
+      "esiAnalogue": "ESI 5",
+      "careSettings": [
+        "home_care",
+        "pharmacist"
+      ],
+      "timeframe": "Recheck in 48 to 72 hours",
+      "userHeadline": "You can likely care for this at home.",
+      "userBody": "Follow the steps below and check back here in 2 to 3 days. If it is not better by then, get seen.",
+      "siteLookup": "none",
+      "userHeadlineProxy": "This can likely be cared for at home.",
+      "userBodyProxy": "Follow the steps below and check back here in 2 to 3 days. If they are not better by then, get them seen.",
+      "whyPrefix": "Because"
+    }
+  ],
+  "careSettings": {
+    "emergency_department": {
+      "label": "Emergency department",
+      "mapQuery": "emergency room",
+      "labelShort": "an emergency department"
+    },
+    "ortho_walkin": {
+      "label": "Orthopedic walk-in clinic",
+      "mapQuery": "orthopedic walk-in clinic",
+      "labelShort": "an orthopedic walk-in clinic"
+    },
+    "sports_med_walkin": {
+      "label": "Sports medicine walk-in clinic",
+      "mapQuery": "sports medicine walk-in clinic",
+      "labelShort": "a sports medicine walk-in clinic"
+    },
+    "urgent_care_xray": {
+      "label": "Urgent care with X-ray",
+      "mapQuery": "urgent care",
+      "labelShort": "an urgent care with X-ray"
+    },
+    "ortho_clinic": {
+      "label": "Orthopedic clinic",
+      "mapQuery": "orthopedic clinic",
+      "labelShort": "an orthopedic clinic"
+    },
+    "sports_med_clinic": {
+      "label": "Sports medicine clinic",
+      "mapQuery": "sports medicine clinic",
+      "labelShort": "a sports medicine clinic"
+    },
+    "primary_care": {
+      "label": "Primary care",
+      "mapQuery": "primary care clinic",
+      "labelShort": "a primary care office"
+    },
+    "home_care": {
+      "label": "Home care",
+      "mapQuery": null,
+      "labelShort": "home"
+    },
+    "pharmacist": {
+      "label": "Pharmacist",
+      "mapQuery": "pharmacy",
+      "labelShort": "a pharmacist"
+    },
+    "urgent_care": {
+      "label": "Urgent care",
+      "mapQuery": "urgent care",
+      "labelShort": "an urgent care"
+    },
+    "treating_provider": {
+      "label": "The office that treated you",
+      "mapQuery": null,
+      "labelShort": "the office that treated you"
+    },
+    "spine_clinic": {
+      "label": "Spine or orthopedic clinic",
+      "mapQuery": "spine clinic",
+      "labelShort": "a spine or orthopedic clinic"
+    }
+  },
+  "questions": [
+    {
+      "id": "q01_open",
+      "regions": "all",
+      "text": "Is bone showing through the skin, or is there a deep open wound right over the injury?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_fracture",
+      "source": "ACS 2021 red (open injury), NHS 999",
+      "_note": "Open fracture. Highest acuity question is asked first on purpose.",
+      "injuryTypes": [
+        "bone_joint",
+        "skin",
+        "unsure"
+      ],
+      "textProxy": "Is bone showing through their skin, or is there a deep open wound right over the injury?",
+      "whyText": "bone or a deep wound is showing",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "bone or a deep wound is showing"
+    },
+    {
+      "id": "q02_deformity",
+      "regions": "all",
+      "text": "Does the injured part look bent, twisted, or pointing the wrong way compared with the other side?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_fracture",
+      "source": "NHS 999, ACS 2021 red",
+      "injuryTypes": [
+        "bone_joint",
+        "unsure"
+      ],
+      "textProxy": "Does the injured part look bent, twisted, or pointing the wrong way compared with their other side?",
+      "whyText": "the injured part looks out of shape",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "the injured part looks out of shape"
+    },
+    {
+      "id": "q03_neurovascular",
+      "regions": "all",
+      "text": "Is the hand or foot beyond the injury numb, tingling, pale, blue, grey, or cold compared with the other side?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_fracture",
+      "source": "NHS 999, ACS 2021 red (pulseless extremity)",
+      "_note": "Covers neurovascular compromise and compartment syndrome in lay terms.",
+      "injuryTypes": [
+        "bone_joint",
+        "skin",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Is their hand or foot beyond the injury numb, tingling, pale, blue, grey, or cold compared with the other side?",
+      "whyText": "the hand or foot beyond the injury is numb or cold",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "the hand or foot beyond the injury is numb or cold"
+    },
+    {
+      "id": "q04_bleeding",
+      "regions": "all",
+      "text": "Is there bleeding that soaks through cloth or will not stop after 10 minutes of firm pressure?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "wound",
+      "source": "ACS 2021 red (bleeding requiring tourniquet or packing)",
+      "injuryTypes": [
+        "skin",
+        "bone_joint",
+        "unsure"
+      ],
+      "textProxy": "Is there bleeding that soaks through cloth or will not stop after 10 minutes of firm pressure?",
+      "whyText": "the bleeding will not stop",
+      "fastPathRequired": true,
+      "level1Screen": false,
+      "whyTextProxy": "the bleeding will not stop"
+    },
+    {
+      "id": "q04b_embedded",
+      "regions": "all",
+      "text": "Is there something stuck in the wound (glass, metal, wood, a nail, or dirt and debris) that you cannot easily remove?",
+      "yesAssignsLevel": 2,
+      "injuryHint": "wound",
+      "source": "NHS Cuts and grazes: see a GP or go to urgent care if something is embedded",
+      "_note": "Large or deep embedded objects over a joint or near a vessel would already have fired q03 or q04.",
+      "injuryTypes": [
+        "skin",
+        "unsure"
+      ],
+      "textProxy": "Is there something stuck in the wound (glass, metal, wood, a nail, or dirt and debris) that cannot be easily removed?",
+      "whyText": "something is stuck in the wound",
+      "fastPathRequired": true,
+      "level1Screen": false,
+      "whyTextProxy": "something is stuck in the wound"
+    },
+    {
+      "id": "q04c_bite",
+      "regions": "all",
+      "text": "Is this a bite from an animal or a person, or a deep puncture (nail, needle, tooth)?",
+      "yesAssignsLevel": 2,
+      "injuryHint": "wound",
+      "source": "NHS Cuts and grazes: bites and punctures need assessment for infection and tetanus",
+      "_review": "Cat and human bites to the hand are often treated more urgently. Physician to decide whether hand bites should be Level 1.",
+      "injuryTypes": [
+        "skin",
+        "unsure"
+      ],
+      "textProxy": "Is this a bite from an animal or a person, or a deep puncture?",
+      "whyText": "bites and deep punctures need to be checked for infection",
+      "fastPathRequired": true,
+      "level1Screen": false,
+      "whyTextProxy": "bites and deep punctures need to be checked for infection"
+    },
+    {
+      "id": "q04d_gaping",
+      "regions": "all",
+      "text": "Is the cut longer than half an inch, gaping open, over a joint, or not staying closed?",
+      "yesAssignsLevel": 2,
+      "injuryHint": "wound",
+      "source": "NHS Cuts and grazes: wounds that may need closing",
+      "_note": "Level 2 sites can close a wound. Closure is best within hours, so same day.",
+      "injuryTypes": [
+        "skin",
+        "unsure"
+      ],
+      "textProxy": "Is the cut longer than half an inch, gaping open, over a joint, or not staying closed?",
+      "whyText": "the cut may need to be closed",
+      "fastPathRequired": true,
+      "level1Screen": false,
+      "whyTextProxy": "the cut may need to be closed"
+    },
+    {
+      "id": "q05_spine_neuro",
+      "regions": [
+        "neck",
+        "back"
+      ],
+      "text": "Since the injury, do you have new numbness or weakness in your arms or legs, trouble walking, or trouble controlling your bladder or bowels?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_spine_injury",
+      "source": "ACS 2021 red (spinal injury with motor or sensory loss); cauda equina",
+      "_note": "Neck and back only. Includes cauda equina in lay terms.",
+      "injuryTypes": [
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Since the injury, do they have new numbness or weakness in their arms or legs, trouble walking, or trouble controlling their bladder or bowels?",
+      "whyText": "there are new nerve symptoms after a neck or back injury",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "there are new nerve symptoms after a neck or back injury"
+    },
+    {
+      "id": "q06_mechanism",
+      "regions": "all",
+      "text": "Did this happen in a fall from higher than 10 feet, a car or motorcycle crash where you were thrown or trapped, or being hit by a vehicle?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "high_energy_injury",
+      "source": "ACS 2021 mechanism criteria",
+      "_note": "High-energy mechanism goes to the ED regardless of how the limb looks.",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "spine",
+        "skin",
+        "unsure"
+      ],
+      "textProxy": "Did this happen in a fall from higher than 10 feet, a car or motorcycle crash where they were thrown or trapped, or being hit by a vehicle?",
+      "whyText": "this was a high-force injury",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "this was a high-force injury"
+    },
+    {
+      "id": "q07_neck_trauma",
+      "regions": [
+        "neck"
+      ],
+      "text": "Did the neck pain start with a fall, crash, or blow, AND are you 65 or older, or do you have any numbness, tingling, or weakness anywhere?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_spine_injury",
+      "source": "Canadian C-Spine high-risk factors, translated. The app does not attempt to clear a neck.",
+      "_review": "Conservative by design. A physician may want all traumatic neck pain at Level 2 minimum, which q14 already provides.",
+      "injuryTypes": [
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Did the neck pain start with a fall, crash, or blow, AND are they 65 or older, or do they have any numbness, tingling, or weakness anywhere?",
+      "whyText": "neck pain after a blow needs an exam",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "neck pain after a blow needs an exam"
+    },
+    {
+      "id": "q08_longbone",
+      "regions": [
+        "shoulder",
+        "hip_thigh"
+      ],
+      "text": "Does the upper arm or thigh look shorter than the other side, or can you not lift or move it at all?",
+      "yesAssignsLevel": 1,
+      "injuryHint": "possible_fracture",
+      "source": "ACS 2021 red (proximal long bone fracture)",
+      "_note": "Humerus and femur only.",
+      "injuryTypes": [
+        "bone_joint",
+        "unsure"
+      ],
+      "textProxy": "Does their upper arm or thigh look shorter than the other side, or can they not lift or move it at all?",
+      "whyText": "the upper arm or thigh may be broken",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "the upper arm or thigh may be broken"
+    },
+    {
+      "id": "q09_snap",
+      "regions": "all",
+      "text": "Did you hear or feel a crack, snap, or pop at the moment of injury?",
+      "yesAssignsLevelByRegion": {
+        "shoulder": 1,
+        "hip_thigh": 1,
+        "neck": 1,
+        "back": 1,
+        "elbow": 2,
+        "wrist_hand": 2,
+        "knee": 2,
+        "ankle_foot": 2
+      },
+      "injuryHint": "possible_fracture",
+      "source": "NHS 999 (heard a crack). Split by region per project plan section 5.",
+      "_review": "NHS sends all 'heard a crack' to A&E. We send distal joints to Level 2 because a pop at the knee or ankle is often ligament, not bone, and Level 2 sites have X-ray. Physician to confirm.",
+      "_note": "Regions not listed default to 1.",
+      "injuryTypes": [
+        "bone_joint",
+        "unsure"
+      ],
+      "textProxy": "Did they hear or feel a crack, snap, or pop at the moment of injury?",
+      "whyText": "a crack or snap at the moment of injury may mean a break",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "a crack or snap at the moment of injury may mean a break"
+    },
+    {
+      "id": "q10_dislocation",
+      "regions": "all",
+      "text": "Does a joint look or feel like it is out of place, or did it pop out and go back in?",
+      "yesAssignsLevelByRegion": {
+        "shoulder": 1,
+        "elbow": 1,
+        "hip_thigh": 1,
+        "knee": 1,
+        "ankle_foot": 1,
+        "wrist_hand": 2,
+        "neck": 1,
+        "back": 1
+      },
+      "injuryHint": "possible_dislocation",
+      "source": "Manchester discriminators; May 2025 draft; project plan section 5",
+      "_review": "Fingers route to Level 2 only because q02 (deformity) and q03 (numbness or color change) were already answered NO; they are asked first, so this holds. The knee region is set to Level 1 to cover true knee dislocation. A kneecap that popped out and went back in is usually a Level 2 problem, but lay answers cannot separate the two, so the conservative choice is Level 1. Physician to decide whether to add a kneecap sub-question.",
+      "injuryTypes": [
+        "bone_joint",
+        "unsure"
+      ],
+      "textProxy": "Does a joint look or feel out of place, or did it pop out and go back in?",
+      "whyText": "the joint may be out of place",
+      "fastPathRequired": true,
+      "level1Screen": true,
+      "whyTextProxy": "the joint may be out of place"
+    },
+    {
+      "id": "q11_weightbearing",
+      "regions": [
+        "hip_thigh",
+        "knee",
+        "ankle_foot"
+      ],
+      "text": "Can you take four steps on the injured leg, even with a limp?",
+      "noAssignsLevel": 2,
+      "injuryHint": "possible_fracture",
+      "source": "Ottawa Ankle and Knee Rules, weight-bearing item. Used as a screen only.",
+      "_note": "This is a NO-triggers question. Patients cannot reliably self-apply the bone-tenderness items, so they are not asked and a YES here never means 'no fracture.'",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "unsure"
+      ],
+      "textProxy": "Can they take four steps on the injured leg, even with a limp?",
+      "whyText": "you cannot take four steps on it",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "they cannot take four steps on it",
+      "impliedByGateYes": "sc2"
+    },
+    {
+      "id": "q12_severe_pain",
+      "regions": "all",
+      "text": "Is the pain severe, or getting worse even with rest and over-the-counter pain medicine?",
+      "yesAssignsLevel": 2,
+      "injuryHint": null,
+      "source": "NHS 111 urgent criteria; STCC pain scale concept",
+      "injuryTypes": [
+        "bone_joint",
+        "skin",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Is their pain severe, or getting worse even with rest and over-the-counter pain medicine?",
+      "whyText": "the pain is severe or getting worse",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "the pain is severe or getting worse",
+      "impliedByGateYes": "sc1"
+    },
+    {
+      "id": "q13_swelling",
+      "regions": "all",
+      "text": "Is there a lot of swelling or bruising, or is it getting bigger quickly?",
+      "yesAssignsLevel": 2,
+      "injuryHint": null,
+      "source": "NHS 111 urgent criteria",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "unsure"
+      ],
+      "textProxy": "Is there a lot of swelling or bruising, or is it getting bigger quickly?",
+      "whyText": "the swelling is large or growing fast",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "the swelling is large or growing fast"
+    },
+    {
+      "id": "q14_motion",
+      "regions": "all",
+      "text": "Is the joint locked, or can you not move it through most of its normal range?",
+      "yesAssignsLevel": 2,
+      "injuryHint": null,
+      "source": "NHS 111 urgent criteria (very stiff or difficult to move)",
+      "_note": "For neck this catches traumatic neck pain with restricted motion.",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Is the joint locked, or can they not move it through most of its normal range?",
+      "whyText": "the joint is locked or will not move",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "the joint is locked or will not move",
+      "impliedByGateYes": "sc2"
+    },
+    {
+      "id": "q15_infection",
+      "regions": "all",
+      "text": "Do you have a fever or chills, or is the area red, hot, and spreading?",
+      "yesAssignsLevel": 2,
+      "injuryHint": "possible_infection",
+      "source": "NHS 111 urgent criteria; STCC",
+      "_review": "Dr. James Lee, November 30, 2026: Level 1 for diabetes (applied in v0.6.3). Without diabetes it stays Level 2. Still open with Dr. Lee: whether Level 1 also applies at age 65 and older or with a weakened immune system, how redness intensity should be asked, and Level 2 for a possible septic joint.",
+      "injuryTypes": [
+        "skin",
+        "bone_joint",
+        "soft_tissue",
+        "unsure"
+      ],
+      "textProxy": "Do they have a fever or chills, or is the area red, hot, and spreading?",
+      "whyText": "there are signs of infection",
+      "fastPathRequired": true,
+      "level1Screen": false,
+      "whyTextProxy": "there are signs of infection",
+      "yesAssignsLevelWithModifier": {
+        "rm_diabetes": 1
+      },
+      "whyTextWithModifier": {
+        "rm_diabetes": "there are signs of infection and you have diabetes"
+      },
+      "whyTextProxyWithModifier": {
+        "rm_diabetes": "there are signs of infection and they have diabetes"
+      }
+    },
+    {
+      "id": "q16_hand_function",
+      "regions": [
+        "wrist_hand"
+      ],
+      "text": "Is there a visible lump on the wrist or hand, or can you not make a full fist or straighten all your fingers?",
+      "yesAssignsLevel": 2,
+      "injuryHint": "possible_fracture",
+      "source": "Project plan; common missed scaphoid, boxer, and tendon injuries",
+      "_review": "Physician to confirm wording and level.",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "unsure"
+      ],
+      "textProxy": "Is there a visible lump on their wrist or hand, or can they not make a full fist or straighten all their fingers?",
+      "whyText": "the hand is not working normally",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "the hand is not working normally",
+      "impliedByGateYes": "sc2"
+    },
+    {
+      "id": "q17_night_pain",
+      "regions": "all",
+      "text": "Does the pain wake you at night even when you are not moving, or have you lost weight without trying?",
+      "yesAssignsLevel": 3,
+      "injuryHint": "uncertain",
+      "source": "May 2025 draft (non-mechanical red flags); project plan section 5",
+      "_review": "Assigned Level 3 with 'be seen this week' wording. Physician to confirm this should not be Level 2.",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Does the pain wake them at night even when not moving, or have they lost weight without trying?",
+      "whyText": "pain that wakes you at night needs an exam",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "pain that wakes them at night needs an exam"
+    },
+    {
+      "id": "q18_acute_interfering",
+      "regions": "all",
+      "text": "Did this start within the last 3 days, and is pain or swelling keeping you from normal activities like walking, working, or sleeping?",
+      "yesAssignsLevel": 3,
+      "injuryHint": "sprain_strain",
+      "source": "STCC temporal profile; NHS 'see a GP' tier",
+      "injuryTypes": [
+        "bone_joint",
+        "skin",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Did this start within the last 3 days, and is pain or swelling keeping them from normal activities like walking, working, or sleeping?",
+      "whyText": "it is keeping you from normal activity",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "it is keeping them from normal activity"
+    },
+    {
+      "id": "q19_gradual_or_chronic",
+      "regions": "all",
+      "text": "Did the pain come on gradually with no single injury, or has it lasted more than 2 weeks?",
+      "yesAssignsLevel": 3,
+      "injuryHint": "overuse",
+      "source": "STCC chronic definition (over 4 weeks) tightened to 2 weeks; May 2025 draft",
+      "injuryTypes": [
+        "bone_joint",
+        "soft_tissue",
+        "spine",
+        "unsure"
+      ],
+      "textProxy": "Did the pain come on gradually with no single injury, or has it lasted more than 2 weeks?",
+      "whyText": "it came on gradually or has lasted more than 2 weeks",
+      "fastPathRequired": false,
+      "level1Screen": false,
+      "whyTextProxy": "it came on gradually or has lasted more than 2 weeks"
+    }
+  ],
+  "selfCareGate": {
+    "_note": "Reached only if nothing fired. All YES = Level 4. Any NO = Level 3. sc4 is asked only when injuryType is 'skin'; otherwise it is treated as YES. Level 4 injury hint follows level4HintRule.",
+    "questions": [
+      {
+        "id": "sc1",
+        "text": "Is the pain mild, meaning you can mostly ignore it when resting?",
+        "textProxy": "Is their pain mild, meaning they can mostly ignore it when resting?"
+      },
+      {
+        "id": "sc2",
+        "text": "Can you use it normally? (Walk on it, grip with it, or move it most of the way.)",
+        "textProxy": "Can they use it normally? (Walk on it, grip with it, or move it most of the way.)"
+      },
+      {
+        "id": "sc3",
+        "text": "Did this start within the last 3 days?",
+        "textProxy": "Did this start within the last 3 days?"
+      },
+      {
+        "id": "sc4",
+        "text": "Has the bleeding stopped and are the edges of the cut together?",
+        "textProxy": "Has the bleeding stopped and are the edges of the cut together?",
+        "onlyForInjuryTypes": [
+          "skin"
+        ]
+      }
+    ],
+    "allYesLevel": 4,
+    "anyNoLevel": 3,
+    "level4HintRule": {
+      "byInjuryType": {
+        "skin": "abrasion",
+        "soft_tissue": "contusion",
+        "spine": "sprain_strain",
+        "bone_joint": "sprain_strain",
+        "unsure": "uncertain"
+      }
+    },
+    "level3HintRule": {
+      "_note": "Used when the gate assigns Level 3 (any NO). Added November 3, 2026.",
+      "byInjuryType": {
+        "skin": "laceration",
+        "soft_tissue": "contusion",
+        "spine": "sprain_strain",
+        "bone_joint": "sprain_strain",
+        "unsure": "uncertain"
+      }
+    }
+  },
+  "riskModifiers": {
+    "_note": "rm_diabetes is asked earlier, on its own screen (askBeforeGate). The rest are one screen, six checkboxes, 'None of these' default. Any YES, including rm_diabetes, raises the level by one, once. Never lowers. Level 1 never reached here (session already ended).",
+    "effect": "raiseOne",
+    "questions": [
+      {
+        "id": "rm_diabetes",
+        "text": "Do you have diabetes?",
+        "textProxy": "Do they have diabetes?",
+        "source": "Dr. James Lee review, November 30, 2026; STCC upgrade practice",
+        "askBeforeGate": true,
+        "disablesFastPath": true,
+        "_note": "Asked on its own screen after the Level 1 screen and before the self-care gate; not shown on the modifier screen. YES turns the fast path off, so the full question list is asked. Still one risk modifier: raise one, once, together with the others. Physician to review."
+      },
+      {
+        "id": "rm_age",
+        "text": "Are you 65 or older?",
+        "source": "ACS 2021 yellow; Canadian C-Spine",
+        "textProxy": "Are they 65 or older?"
+      },
+      {
+        "id": "rm_anticoag",
+        "text": "Do you take a blood thinner (for example warfarin, Eliquis, Xarelto, Pradaxa, or daily aspirin prescribed by a doctor)?",
+        "source": "ACS 2021 yellow",
+        "textProxy": "Do they take a blood thinner (for example warfarin, Eliquis, Xarelto, Pradaxa, or daily aspirin prescribed by a doctor)?"
+      },
+      {
+        "id": "rm_immune",
+        "text": "Do you have a weakened immune system or a bleeding disorder?",
+        "source": "May 2025 draft; STCC upgrade practice",
+        "textProxy": "Do they have a weakened immune system or a bleeding disorder?",
+        "_note": "v0.6.3: diabetes moved to rm_diabetes."
+      },
+      {
+        "id": "rm_prior_fx",
+        "text": "Have you broken this same bone or had surgery on this same joint before?",
+        "source": "May 2025 draft",
+        "textProxy": "Have they broken this same bone or had surgery on this same joint before?"
+      },
+      {
+        "id": "rm_pregnant",
+        "text": "Are you pregnant?",
+        "source": "ACS 2021 yellow",
+        "textProxy": "Are they pregnant?"
+      },
+      {
+        "id": "rm_alone",
+        "text": "Do you live alone with no way to get to care if this gets worse?",
+        "source": "May 2025 draft; STCC distance-from-care upgrade",
+        "textProxy": "Do they live alone with no way to get to care if this gets worse?"
+      }
+    ],
+    "screenText": "Does any of this apply?",
+    "screenTextProxy": "Does any of this apply to them?",
+    "noneLabel": "None of these"
+  },
+  "photoRules": {
+    "_note": "The photo is optional and never required. The model returns yes/no on this fixed list only. Each YES sets a floor level; floors only raise. A photo with no findings changes nothing and is never used to say 'no fracture'. Each observation maps to the question it supports (relatedQuestion) so the question screen can show 'Your photo may show this.' If the user answers NO to a question the photo flagged, the user's answer stands and the result shows cautionLine. Revised November 3, 2026; physician to review.",
+    "observations": [
+      {
+        "id": "ph_open",
+        "prompt": "Is bone visible, or is there a deep open wound exposing tissue under the skin?",
+        "floorLevel": 1,
+        "relatedQuestion": "q01_open",
+        "userLabel": "bone or a deep open wound"
+      },
+      {
+        "id": "ph_deformity",
+        "prompt": "Is the limb or joint visibly bent, angulated, or asymmetric compared with normal anatomy?",
+        "floorLevel": 1,
+        "relatedQuestion": "q02_deformity",
+        "userLabel": "a bent or out-of-shape limb or joint"
+      },
+      {
+        "id": "ph_color",
+        "prompt": "Is the skin beyond the injury pale, blue, grey, or mottled compared with nearby skin?",
+        "floorLevel": 1,
+        "relatedQuestion": "q03_neurovascular",
+        "userLabel": "pale, blue, or grey skin beyond the injury"
+      },
+      {
+        "id": "ph_gaping",
+        "prompt": "Is there a cut that is gaping open, with edges that are apart?",
+        "floorLevel": 2,
+        "relatedQuestion": "q04d_gaping",
+        "userLabel": "a cut that is open"
+      },
+      {
+        "id": "ph_embedded",
+        "prompt": "Is there an object (glass, metal, wood, a nail) embedded in the wound?",
+        "floorLevel": 2,
+        "relatedQuestion": "q04b_embedded",
+        "userLabel": "something stuck in the wound"
+      },
+      {
+        "id": "ph_infection",
+        "prompt": "Are there red streaks running away from a wound, or spreading redness with pus?",
+        "floorLevel": 2,
+        "relatedQuestion": "q15_infection",
+        "userLabel": "spreading redness or red streaks"
+      },
+      {
+        "id": "ph_swelling",
+        "prompt": "Is there marked swelling or extensive bruising across the area?",
+        "floorLevel": 2,
+        "relatedQuestion": "q13_swelling",
+        "userLabel": "marked swelling or bruising"
+      }
+    ],
+    "logEveryUpgrade": true,
+    "screen": {
+      "title": "Add a photo?",
+      "body": "A photo can help. Your answers still decide the result.",
+      "bodyProxy": "A photo can help. Your answers still decide the result.",
+      "takePhoto": "Take a photo",
+      "choosePhoto": "Choose a photo",
+      "skip": "Skip the photo",
+      "privacy": "The photo is sent to an AI service (Claude, from Anthropic) to be read. WinceOK does not keep it. Anthropic deletes it within 30 days.",
+      "reading": "Reading the photo..."
+    },
+    "questionNote": "Your photo may show this.",
+    "questionNoteProxy": "Their photo may show this.",
+    "cautionLine": "The photo looked like it might show {label}. You said no. If you are not sure, get seen at the level above this one.",
+    "cautionLineProxy": "The photo looked like it might show {label}. You said no. If you are not sure, have them seen at the level above this one.",
+    "resultLine": "Your photo raised this result because it showed {label}.",
+    "resultLineProxy": "Their photo raised this result because it showed {label}.",
+    "placeholderUntilStep5": "A photo option is coming. For now, your answers decide the result.",
+    "_screenNote": "No message about the photo read is shown during the flow, whether it found nothing or could not be read. The result uses everything available. disclaimer.resultWithPhoto is shown only when the photo was actually read; otherwise disclaimer.result. Decided November 4, 2026."
+  },
+  "repeatUseRule": {
+    "_note": "STCC 'three calls equals a visit' adapted. Stored locally as level, region, timestamp only.",
+    "windowHours": 72,
+    "effect": "raiseOne",
+    "userMessage": "You checked this same injury recently and it is not improving. That alone is a reason to be seen."
+  },
+  "injuryCategories": {
+    "_note": "Displayed AFTER the care setting, with the fixed sentence below. Chosen from the injuryHint of the triggering question. When the self-care gate assigns Level 4: skinWound flag true -> 'abrasion'; region skin_trunk -> 'contusion'; otherwise 'sprain_strain'. Never shown as a medical finding.",
+    "fixedSentence": "This is a likely injury type, not a medical finding. The care setting above can tell you what it is.",
+    "list": [
+      {
+        "id": "possible_fracture",
+        "label": "Possible broken bone"
+      },
+      {
+        "id": "possible_dislocation",
+        "label": "Possible dislocated joint"
+      },
+      {
+        "id": "sprain_strain",
+        "label": "Sprain or strain"
+      },
+      {
+        "id": "overuse",
+        "label": "Overuse or tendon problem"
+      },
+      {
+        "id": "wound",
+        "label": "Cut or open wound"
+      },
+      {
+        "id": "abrasion",
+        "label": "Scrape or graze"
+      },
+      {
+        "id": "bite",
+        "label": "Bite or puncture"
+      },
+      {
+        "id": "contusion",
+        "label": "Bruise or contusion"
+      },
+      {
+        "id": "possible_infection",
+        "label": "Possible infection"
+      },
+      {
+        "id": "possible_spine_injury",
+        "label": "Possible neck or back injury"
+      },
+      {
+        "id": "high_energy_injury",
+        "label": "Injury from a high-force event"
+      },
+      {
+        "id": "uncertain",
+        "label": "Uncertain"
+      },
+      {
+        "id": "treated_injury",
+        "label": "An injury already under a doctor's care"
+      },
+      {
+        "id": "laceration",
+        "label": "Cut that may need closing"
+      }
+    ]
+  },
+  "careAdvice": {
+    "_note": "Shown for Levels 3 and 4 only. Levels 1 and 2 get first aid lines only, per STCC 'when less is better'. Written at a 6th grade reading level.",
+    "level4": [
+      "Protect it: use a wrap, brace, or supportive shoe.",
+      "Rest it: stop the activity that caused it for 2 to 3 days.",
+      "Ice it: 20 minutes at a time, every 2 to 3 hours, with a cloth between the ice and your skin.",
+      "Compress it: a snug (not tight) elastic wrap during the day.",
+      "Elevate it: above heart level when you can.",
+      "Pain medicine: acetaminophen or ibuprofen if they are safe for you. A pharmacist can help you choose.",
+      "Start gentle movement once it hurts less. Most sprains and strains feel better in about 2 weeks."
+    ],
+    "level3Interim": [
+      "Until your appointment: rest it, ice it 20 minutes at a time, and keep it raised when you can.",
+      "Pain medicine: acetaminophen or ibuprofen if they are safe for you."
+    ],
+    "level2FirstAid": [
+      "Keep it still. If you have a splint, sling, or firm wrap, use it.",
+      "Ice it on the way if you can.",
+      "Do not eat or drink until you are seen, in case the joint needs to be put back in place."
+    ],
+    "level1FirstAid": [
+      "Do not move the injured part more than you have to.",
+      "If there is bleeding, press firmly with a clean cloth.",
+      "Do not try to push a bone or joint back into place."
+    ],
+    "goNowList": [
+      "The part becomes numb, cold, pale, or blue.",
+      "It becomes bent or misshapen.",
+      "Bleeding will not stop.",
+      "Pain becomes severe or suddenly much worse.",
+      "You cannot put weight on it or move it at all.",
+      "You develop fever, chills, or spreading redness.",
+      "A cut starts bleeding again and will not stop, or something is stuck in it."
+    ],
+    "recheckPrompt": "Check back here in 2 to 3 days. If it is not better, get seen.",
+    "level4Wound": [
+      "Wash your hands, then rinse the wound under clean running water for a few minutes.",
+      "Pat dry with a clean cloth and cover with a sterile dressing or bandage.",
+      "Change the dressing daily or when wet. Watch for redness spreading, warmth, pus, or fever.",
+      "If your last tetanus shot was more than 10 years ago (5 for a dirty wound), call your doctor or pharmacist about a booster."
+    ],
+    "level2Wound": [
+      "Press firmly with a clean cloth until the bleeding slows.",
+      "Do not pull out anything that is stuck in the wound.",
+      "Bring your tetanus shot date if you know it."
+    ],
+    "level3Wound": [
+      "Rinse the cut under clean running water, then press the edges together and hold them with adhesive strips or a snug bandage.",
+      "Keep it covered and dry. Change the dressing daily or when wet.",
+      "Have it looked at in the next 2 to 3 days so it heals cleanly. Go sooner if the edges will not stay together, or if you see spreading redness, warmth, pus, or have a fever.",
+      "If your last tetanus shot was more than 10 years ago (5 for a dirty wound), ask about a booster at that visit."
+    ],
+    "goNowByType": {
+      "bone_joint": [
+        "It becomes numb, cold, pale, or blue.",
+        "It becomes bent or you cannot put weight on it at all.",
+        "Pain becomes severe or suddenly much worse."
+      ],
+      "skin": [
+        "Bleeding will not stop with pressure.",
+        "Redness spreads, or you get a fever.",
+        "Something is stuck in it or the edges will not stay closed."
+      ],
+      "soft_tissue": [
+        "Swelling grows fast or the skin gets tight and shiny.",
+        "It becomes numb, cold, or pale.",
+        "Pain becomes severe or suddenly much worse."
+      ],
+      "spine": [
+        "New numbness or weakness in an arm or leg.",
+        "Trouble walking or controlling bladder or bowels.",
+        "Pain becomes severe or suddenly much worse."
+      ],
+      "unsure": [
+        "It becomes numb, cold, pale, or blue.",
+        "Bleeding will not stop or it becomes bent.",
+        "Pain becomes severe or suddenly much worse."
+      ],
+      "treated": [
+        "The hand or foot beyond it goes numb, cold, pale, or blue.",
+        "Bleeding soaks through the dressing or will not stop.",
+        "You get a high fever, chills, or red streaks running up from the wound."
+      ]
+    },
+    "treatedRoutine": [
+      "Keep the wound or cast clean and dry unless you were told otherwise.",
+      "Take pain medicine as the office instructed.",
+      "Keep the follow-up appointment they gave you."
+    ],
+    "closingLine": "If you are worried, go. You do not need our permission.",
+    "closingLineProxy": "If you are worried, take them. You do not need our permission.",
+    "treatedLevel2": [
+      "Do not remove stitches, the cast, or the splint yourself.",
+      "Keep it clean, dry, and raised above your heart if you can.",
+      "Have the date of your surgery or treatment and the office name ready when you call."
+    ],
+    "treatedLevel2Proxy": [
+      "Do not remove their stitches, cast, or splint.",
+      "Keep it clean, dry, and raised above heart level if you can.",
+      "Have the date of their surgery or treatment and the office name ready when you call."
+    ],
+    "_treatedNote": "treatedLevel2 and goNowByType.treated are used for any result reached through alreadyTreatedBranch. Added November 2, 2026; physician to review.",
+    "goNowByTypeV2": {
+      "_note": "Replaces goNowByType. Each item: sign/signProxy (the warning sign), where/whereProxy (the destination), careSetting (drives the nearest-site row). Destinations added November 3, 2026; physician to review. Order: urgent care items first, emergency department last (November 3, 2026). If every urgent care is closed, the app shows the all-closed notice with the nearest ED.",
+      "bone_joint": [
+        {
+          "sign": "Pain becomes severe or suddenly much worse.",
+          "where": "Urgent care with X-ray today.",
+          "whereProxy": "Urgent care with X-ray today.",
+          "careSetting": "urgent_care_xray",
+          "signProxy": "Pain becomes severe or suddenly much worse."
+        },
+        {
+          "sign": "It becomes numb, cold, pale, or blue.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "It becomes numb, cold, pale, or blue."
+        },
+        {
+          "sign": "It becomes bent, or you cannot put weight on it at all.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "It becomes bent, or they cannot put weight on it at all."
+        }
+      ],
+      "skin": [
+        {
+          "sign": "Redness spreads, or you get a fever.",
+          "where": "Urgent care today.",
+          "whereProxy": "Urgent care today.",
+          "careSetting": "urgent_care",
+          "signProxy": "Redness spreads, or they get a fever."
+        },
+        {
+          "sign": "Something is stuck in it, or the edges will not stay closed.",
+          "where": "Urgent care today.",
+          "whereProxy": "Urgent care today.",
+          "careSetting": "urgent_care",
+          "signProxy": "Something is stuck in it, or the edges will not stay closed."
+        },
+        {
+          "sign": "Bleeding will not stop with pressure.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "Bleeding will not stop with pressure."
+        }
+      ],
+      "soft_tissue": [
+        {
+          "sign": "Pain becomes severe or suddenly much worse.",
+          "where": "Urgent care with X-ray today.",
+          "whereProxy": "Urgent care with X-ray today.",
+          "careSetting": "urgent_care_xray",
+          "signProxy": "Pain becomes severe or suddenly much worse."
+        },
+        {
+          "sign": "Swelling grows fast, or the skin gets tight and shiny.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "Swelling grows fast, or the skin gets tight and shiny."
+        },
+        {
+          "sign": "It becomes numb, cold, or pale.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "It becomes numb, cold, or pale."
+        }
+      ],
+      "spine": [
+        {
+          "sign": "Pain becomes severe or suddenly much worse.",
+          "where": "Urgent care with X-ray today.",
+          "whereProxy": "Urgent care with X-ray today.",
+          "careSetting": "urgent_care_xray",
+          "signProxy": "Pain becomes severe or suddenly much worse."
+        },
+        {
+          "sign": "New numbness or weakness in an arm or leg.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "New numbness or weakness in an arm or leg."
+        },
+        {
+          "sign": "Trouble walking, or trouble controlling bladder or bowels.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "Trouble walking, or trouble controlling bladder or bowels."
+        }
+      ],
+      "unsure": [
+        {
+          "sign": "Pain becomes severe or suddenly much worse.",
+          "where": "Urgent care with X-ray today.",
+          "whereProxy": "Urgent care with X-ray today.",
+          "careSetting": "urgent_care_xray",
+          "signProxy": "Pain becomes severe or suddenly much worse."
+        },
+        {
+          "sign": "It becomes numb, cold, pale, or blue.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "It becomes numb, cold, pale, or blue."
+        },
+        {
+          "sign": "Bleeding will not stop, or it becomes bent.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "Bleeding will not stop, or it becomes bent."
+        }
+      ],
+      "treated": [
+        {
+          "sign": "You get a high fever, chills, or red streaks running up from the wound.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "They get a high fever, chills, or red streaks running up from the wound."
+        },
+        {
+          "sign": "The hand or foot beyond it goes numb, cold, pale, or blue.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "The hand or foot beyond it goes numb, cold, pale, or blue."
+        },
+        {
+          "sign": "Bleeding soaks through the dressing or will not stop.",
+          "where": "Emergency department now.",
+          "whereProxy": "Emergency department now.",
+          "careSetting": "emergency_department",
+          "signProxy": "Bleeding soaks through the dressing or will not stop."
+        }
+      ],
+      "intro": "Most changes mean urgent care. Only the last ones mean the emergency department.",
+      "introProxy": "Most changes mean urgent care. Only the last ones mean the emergency department.",
+      "groupHeadings": {
+        "urgent_care": "Urgent care today if:",
+        "urgent_care_xray": "Urgent care with X-ray today if:",
+        "emergency_department": "Emergency department now if:"
+      },
+      "_layout": "Group items by careSetting in file order. Each group: heading from groupHeadings, its signs as bullets, then one nearest-site card. No Call 911 button outside Level 1.",
+      "introByType": {
+        "_note": "Optional intro that replaces 'intro' for one go-now list. Added v0.6.3 because every treated sign is now an emergency department sign. Physician to review.",
+        "treated": {
+          "intro": "After stitches, a cast, a splint, or surgery, any of these means the emergency department.",
+          "introProxy": "After stitches, a cast, a splint, or surgery, any of these means the emergency department."
+        }
+      }
+    },
+    "treatedUnreachable": {
+      "_note": "Shown on every result reached through alreadyTreatedBranch, under the Contacts button. Physician to review.",
+      "heading": "Cannot reach the office?",
+      "body": "Leave a message, then: if you have one of the signs listed under Get seen right away, go where it says. For anything else, urgent care today is the right place. You do not need the emergency room for a question about healing.",
+      "bodyProxy": "Leave a message, then: if they have one of the signs listed under Get seen right away, go where it says. For anything else, urgent care today is the right place. They do not need the emergency room for a question about healing.",
+      "careSettings": [
+        "urgent_care",
+        "urgent_care_xray"
+      ]
+    }
+  },
+  "disclaimer": {
+    "start": "WinceOK helps you decide where to go for care. It does not tell you what is wrong with you, and it is not a substitute for a doctor or nurse. If you think this is an emergency, call 911 now.",
+    "result": "This result is based only on your answers. It does not tell you what is wrong with you. If anything gets worse, or if you are worried, get seen sooner than this suggests.",
+    "prototype": "Prototype. Not clinically validated. Demonstration only.",
+    "resultWithPhoto": "This result is based only on your answers and your photo. It does not tell you what is wrong with you. If anything gets worse, or if you are worried, get seen sooner than this suggests."
+  },
+  "productName": "WinceOK",
+  "engineName": "WinceOK Triage Engine",
+  "engineRules": {
+    "level1EndsSession": true,
+    "emergencyShortcutLevel": 1,
+    "_note": "Level 1 ends the session at once. The emergency shortcut assigns Level 1 with triggeredBy 'shortcut_emergency'.",
+    "fastPath": {
+      "_note": "Order: (1) ask every question marked level1Screen for this region and injury type; first YES fires and ends the session. (2) ask the self-care gate. (3) If all gate answers YES: ask the remaining fastPathRequired questions (bleeding, bite, embedded, gaping, infection); if none fires, Level 4. (4) If any gate answer NO: ask the full filtered list; first YES fires (q11 on NO); if none, Level 3. Safety: every Level 1 question is always asked first. Level 2 and 3 questions are skipped only after the user has said pain is mild, use is normal, and onset is recent. v0.6.3: a risk modifier marked askBeforeGate (rm_diabetes) is asked between steps 1 and 2. If it is YES and marked disablesFastPath, step 3 never applies: the full filtered list is asked even when every gate answer is YES, and Level 4 is the result only if nothing fires.",
+      "enabled": true
+    },
+    "skipQuestionsAtGateFloor": true,
+    "_gateFloorNote": "v0.6.1: when any gate answer is NO, the result is at least Level 3, so questions that can only assign Level 3 are skipped. They cannot raise the level. Safety-neutral: every question that can assign Level 1 or 2 is still asked. v0.6.3: the rule applies only when a gate answer is NO, not whenever the fast path is off.",
+    "_impliedNote": "v0.6.1: impliedByGateYes on a question means a YES to that gate item already answers it in the non-triggering direction, so it is skipped and the trail says so. sc1 (pain mild) implies q12 NO. sc2 (uses it normally) implies q11 YES, q14 NO, q16 NO. Physician to review.",
+    "_modifierLevelNote": "v0.6.3: yesAssignsLevelWithModifier on a question is a table of modifier id -> level. When that modifier was asked before the gate and is YES, a YES to the question assigns that level if it is more urgent, and the result uses whyTextWithModifier. It can only raise urgency."
+  },
+  "opening": {
+    "_note": "Three single-choice questions after the scope gate. They set flags, never a level.",
+    "who": {
+      "text": "Who is hurt?",
+      "options": [
+        {
+          "id": "self",
+          "label": "Me"
+        },
+        {
+          "id": "other",
+          "label": "Someone else"
+        }
+      ]
+    },
+    "emergencyShortcut": {
+      "label": "I think this is an emergency",
+      "_note": "Shown on the same screen as 'who'. Tapping it ends the session at Level 1 with no questions."
+    },
+    "injuryType": {
+      "text": "What kind of injury is it?",
+      "textProxy": "What kind of injury is it?",
+      "options": [
+        {
+          "id": "bone_joint",
+          "label": "Bone or joint: a fall, twist, or hard hit"
+        },
+        {
+          "id": "skin",
+          "label": "Cut, scrape, bite, or puncture"
+        },
+        {
+          "id": "soft_tissue",
+          "label": "Bruise, swelling, or sore muscle with no cut"
+        },
+        {
+          "id": "spine",
+          "label": "Neck or back"
+        },
+        {
+          "id": "unsure",
+          "label": "Not sure"
+        }
+      ]
+    },
+    "alreadyTreated": {
+      "text": "Has a doctor already treated this injury?",
+      "textProxy": "Has a doctor already treated their injury?",
+      "options": [
+        {
+          "id": "no",
+          "label": "No"
+        },
+        {
+          "id": "stitches_cast",
+          "label": "Yes, stitches, a cast, or a splint"
+        },
+        {
+          "id": "surgery",
+          "label": "Yes, surgery in the last 30 days"
+        }
+      ]
+    },
+    "regionAfterType": {
+      "_note": "Body region is asked after injuryType. For 'spine' the region list is neck/back only. For 'skin' and 'soft_tissue' the list adds skin_trunk. For 'skin' and 'soft_tissue' show labelSkin instead of label when present."
+    }
+  },
+  "alreadyTreatedBranch": {
+    "_note": "Entered when alreadyTreated != 'no'. Ask these in order; first YES fires. If none fires, assign Level 3 with careSetting 'treating_provider' and triggeredBy 'treated_routine'. v0.6.3: t01 to t04 assign Level 1; only t05 assigns Level 2 and uses level2Override.",
+    "questions": [
+      {
+        "id": "t01_neurovascular",
+        "text": "Is the hand or foot beyond the cast, splint, or wound numb, pale, blue, or cold?",
+        "textProxy": "Is their hand or foot beyond the cast, splint, or wound numb, pale, blue, or cold?",
+        "yesAssignsLevel": 1,
+        "injuryHint": "treated_injury",
+        "source": "ACS red (pulseless extremity); compartment syndrome under a cast",
+        "whyText": "the hand or foot beyond the cast or wound is numb, pale, or cold",
+        "whyTextProxy": "the hand or foot beyond the cast or wound is numb, pale, or cold"
+      },
+      {
+        "id": "t02_bleeding",
+        "text": "Is there bleeding that soaks through the dressing or will not stop with 10 minutes of pressure?",
+        "textProxy": "Is there bleeding that soaks through their dressing or will not stop with 10 minutes of pressure?",
+        "yesAssignsLevel": 1,
+        "injuryHint": "treated_injury",
+        "source": "ACS red",
+        "whyText": "the bleeding will not stop",
+        "whyTextProxy": "the bleeding will not stop"
+      },
+      {
+        "id": "t03_infection",
+        "text": "Do you have a fever, chills, spreading redness, or pus at the wound or under the cast?",
+        "textProxy": "Do they have a fever, chills, spreading redness, or pus at the wound or under the cast?",
+        "yesAssignsLevel": 1,
+        "injuryHint": "possible_infection",
+        "source": "NHS; post-operative infection red flags",
+        "_review": "Raised from Level 2 to Level 1 by Dr. James Lee, November 30, 2026.",
+        "whyText": "there are signs of infection at the wound or under the cast",
+        "whyTextProxy": "there are signs of infection at the wound or under the cast"
+      },
+      {
+        "id": "t04_opened",
+        "text": "Have the stitches opened, or is the cast cracked, soaked, or too tight?",
+        "textProxy": "Have their stitches opened, or is the cast cracked, soaked, or too tight?",
+        "yesAssignsLevel": 1,
+        "injuryHint": "treated_injury",
+        "source": "Standard post-procedure instructions",
+        "whyText": "the stitches or cast are no longer doing their job",
+        "whyTextProxy": "the stitches or cast are no longer doing their job",
+        "_review": "Raised from Level 2 to Level 1 by Dr. James Lee, November 30, 2026. Asked Dr. Lee whether Level 1 covers opened stitches and a cracked or soaked cast, or only a cast that is too tight."
+      },
+      {
+        "id": "t05_new_injury",
+        "text": "Did something new happen to it, like a fall or a hit?",
+        "textProxy": "Did something new happen to it, like a fall or a hit?",
+        "yesAssignsLevel": 2,
+        "injuryHint": "treated_injury",
+        "source": "New trauma to a treated site needs same-day evaluation",
+        "whyText": "a new injury happened to a part that is still healing",
+        "whyTextProxy": "a new injury happened to a part that is still healing"
+      }
+    ],
+    "noneFiredLevel": 3,
+    "noneFiredCareSetting": "treating_provider",
+    "noneFiredInjuryHint": "treated_injury",
+    "noneFiredHeadline": "Call the office that treated you.",
+    "noneFiredHeadlineProxy": "Call the office that treated them.",
+    "noneFiredBody": "Normal healing can be sore, swollen, or itchy. The office that did the stitches, cast, or surgery is the right first call, day or night. After hours, their phone line reaches the on-call provider.",
+    "level2Override": {
+      "careSettings": [
+        "treating_provider",
+        "urgent_care"
+      ],
+      "headline": "Call the office that treated you today. If you cannot reach them, go to urgent care.",
+      "headlineProxy": "Call the office that treated them today. If you cannot reach them, go to urgent care.",
+      "body": "Call first. Tell them what changed. If you cannot reach anyone within an hour, go to the urgent care below. If it gets worse before then, go to an emergency department.",
+      "bodyProxy": "Call first. Tell them what changed. If you cannot reach anyone within an hour, take them to the urgent care below. If it gets worse before then, go to an emergency department."
+    }
+  },
+  "careSettingsByType": {
+    "_note": "Overrides each level's careSettings based on injuryType. First entry is primary.",
+    "1": {
+      "bone_joint": [
+        "emergency_department"
+      ],
+      "skin": [
+        "emergency_department"
+      ],
+      "soft_tissue": [
+        "emergency_department"
+      ],
+      "spine": [
+        "emergency_department"
+      ],
+      "unsure": [
+        "emergency_department"
+      ]
+    },
+    "2": {
+      "bone_joint": [
+        "ortho_walkin",
+        "urgent_care_xray"
+      ],
+      "skin": [
+        "urgent_care",
+        "urgent_care_xray"
+      ],
+      "soft_tissue": [
+        "urgent_care_xray",
+        "urgent_care"
+      ],
+      "spine": [
+        "urgent_care_xray",
+        "emergency_department"
+      ],
+      "unsure": [
+        "urgent_care_xray",
+        "ortho_walkin"
+      ]
+    },
+    "3": {
+      "bone_joint": [
+        "ortho_clinic",
+        "primary_care",
+        "sports_med_clinic"
+      ],
+      "skin": [
+        "primary_care",
+        "urgent_care"
+      ],
+      "soft_tissue": [
+        "primary_care",
+        "sports_med_clinic"
+      ],
+      "spine": [
+        "primary_care",
+        "spine_clinic"
+      ],
+      "unsure": [
+        "primary_care",
+        "urgent_care"
+      ]
+    },
+    "4": {
+      "bone_joint": [
+        "home_care",
+        "pharmacist"
+      ],
+      "skin": [
+        "home_care",
+        "pharmacist"
+      ],
+      "soft_tissue": [
+        "home_care",
+        "pharmacist"
+      ],
+      "spine": [
+        "home_care"
+      ],
+      "unsure": [
+        "home_care",
+        "pharmacist"
+      ]
+    }
+  },
+  "whyTexts": {
+    "selfCareGate": "your answers show mild pain and normal use",
+    "shortcut_emergency": "you told us this is an emergency",
+    "treated_routine": "this injury is already under a doctor's care",
+    "selfCareGateNo": {
+      "sc1": "the pain is more than mild",
+      "sc2": "you cannot use it normally",
+      "sc3": "it has been more than 3 days",
+      "sc4": "the cut is still open or bleeding"
+    },
+    "_note": "selfCareGate is the Level 4 reason (all YES). For Level 3 via the gate, use selfCareGateNo[<first gate id answered NO>]."
+  },
+  "whyTextsProxy": {
+    "selfCareGate": "your answers show mild pain and normal use",
+    "shortcut_emergency": "you told us this is an emergency",
+    "treated_routine": "this injury is already under a doctor's care",
+    "selfCareGateNo": {
+      "sc1": "their pain is more than mild",
+      "sc2": "they cannot use it normally",
+      "sc3": "it has been more than 3 days",
+      "sc4": "the cut is still open or bleeding"
+    }
+  },
+  "whereToGo": {
+    "_note": "Shown under the headline, before any site. The app joins the labelShort of each care setting in careSettingsByType[level][injuryType] with 'or'. Example: 'Where to go: a primary care office or an urgent care.' Added November 3, 2026.",
+    "prefix": "",
+    "anyOneWorks": "Any one of these works. If you have a provider you like, call them. The places below are the nearest.",
+    "anyOneWorksProxy": "Any one of these works. If they have a provider they like, call them. The places below are the nearest.",
+    "level1": "Call 911, or have someone drive you to the nearest emergency department.",
+    "level4": "Home. No visit needed unless something below changes.",
+    "level4Proxy": "Home. No visit needed unless something below changes."
+  },
+  "questionSections": {
+    "_note": "Label and one-line purpose shown at the top of every question screen. The engine does not use these. Added November 3, 2026.",
+    "level1Screen": {
+      "label": "Emergency check",
+      "why": "These come first because they change everything.",
+      "whyProxy": "These come first because they change everything."
+    },
+    "selfCareGate": {
+      "label": "How it is doing",
+      "why": "These decide whether this can be handled at home.",
+      "whyProxy": "These decide whether this can be handled at home."
+    },
+    "sameDay": {
+      "label": "Same-day check",
+      "why": "These decide whether it needs to be seen today.",
+      "whyProxy": "These decide whether it needs to be seen today."
+    },
+    "riskModifiers": {
+      "label": "Things that raise the risk",
+      "why": "Any of these moves the result up one level.",
+      "whyProxy": "Any of these moves the result up one level."
+    },
+    "alreadyTreated": {
+      "label": "After-treatment check",
+      "why": "These are the problems that can follow stitches, a cast, or surgery.",
+      "whyProxy": "These are the problems that can follow stitches, a cast, or surgery."
+    },
+    "healthQuestion": {
+      "label": "One health question",
+      "why": "Diabetes can change how an injury feels and how it heals.",
+      "whyProxy": "Diabetes can change how an injury feels and how it heals."
+    }
+  },
+  "coverageGroups": {
+    "_note": "Optional, on the result screen only. Never changes the level. Tapping a group lists its sites first (sites with matching 'group' in the site table), then the regular sites, and shows that group's rule for the level. Nothing is saved. Added November 4, 2026; physician and coverage review.",
+    "prompt": "Do you get care through the VA or tribal health?",
+    "promptProxy": "Do they get care through the VA or tribal health?",
+    "groups": [
+      {
+        "id": "va",
+        "label": "VA",
+        "rules": {
+          "1": "Go to the nearest ER. The VA must be told within 72 hours. Ask the hospital to tell them, or call 844-724-7842.",
+          "2": "You can go to the VA or to an urgent care in the VA network. You do not need a referral. Ask the urgent care if it is in the VA network before you are seen.",
+          "3": "Call your VA clinic for a visit. You can also use the places below.",
+          "4": "No visit needed now. If you need one later, call your VA clinic."
+        },
+        "otherInsurance": "If you also have other insurance, you can use any place on the list.",
+        "notifyPhone": "844-724-7842"
+      },
+      {
+        "id": "tribal",
+        "label": "Tribal health",
+        "rules": {
+          "1": "Go to the nearest ER. Call your tribal health Purchased/Referred Care office within 72 hours, or 30 days if you are an elder or have a disability. If you do not call, the visit may not be paid.",
+          "2": "Start at your tribal or Indian Health clinic. Care at another clinic must be approved by Purchased/Referred Care first, or you may get the bill. If your clinic is closed and this cannot wait, go to the nearest ER and call within 72 hours.",
+          "3": "Make your visit at your tribal or Indian Health clinic. Care at another clinic must be approved first.",
+          "4": "No visit needed now. If you need one later, call your tribal or Indian Health clinic."
+        },
+        "otherInsurance": "If you also have other insurance, you can use any place on the list.",
+        "notifyLines": [
+          {
+            "name": "Indian Health Service, Oklahoma City Area (also Oklahoma City Indian Clinic)",
+            "phone": "405-951-6075"
+          },
+          {
+            "name": "Absentee Shawnee Tribe",
+            "phone": "405-701-7951"
+          },
+          {
+            "name": "Cherokee Nation",
+            "phone": "1-877-264-7772"
+          },
+          {
+            "name": "Choctaw Nation",
+            "phone": "1-800-349-7026, ext. 6542"
+          },
+          {
+            "name": "Muscogee (Creek) Nation",
+            "phone": "1-877-435-2323"
+          }
+        ],
+        "notifyLinesNote": "Chickasaw Nation and Citizen Potawatomi Nation lines not yet verified; add when confirmed."
+      }
+    ]
+  },
+  "_reviewLog": [
+    "November 30, 2026: Dr. James Lee (podiatrist) reviewed v0.6.2. Scope: logic and structure; foot, ankle, lower-leg, and wound items. Neck, back, and upper-limb items were out of scope. His marks are applied in v0.6.3. Twelve priority questions had no answer and were sent back to him by email on November 30, 2026.",
+    "Still required before any real user: a documented emergency medicine review of the whole file."
+  ]
+}
